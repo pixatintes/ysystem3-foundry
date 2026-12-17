@@ -951,9 +951,16 @@ async function magicCardData(actor, state) {
 
   const buttons = [];
   const hit = outcome.outcomeClass === "exito" || outcome.outcomeClass === "critico";
-  if (hit && !state.damageApplied && state.dano > 0 && state.targetId) {
-    buttons.push({ action: "applyPowerDamage", label: t("Card.Buttons.ApplyPowerDamage", { dano: state.dano }), icon: "fa-fire", cls: "ys-btn-dmg", title: t("Card.Buttons.ApplyPowerDamageTitle") });
+  const hasTarget = !!state.targetActorUuid;
+  if (hit && !state.damageApplied && state.dano > 0) {
+    buttons.push({
+      action: "applyPowerDamage",
+      label: t(hasTarget ? "Card.Buttons.ApplyPowerDamage" : "Card.Buttons.RollPowerDamage", { dano: state.dano }),
+      icon: "fa-fire", cls: "ys-btn-dmg",
+      title: t(hasTarget ? "Card.Buttons.ApplyPowerDamageTitle" : "Card.Buttons.RollPowerDamageTitle")
+    });
   }
+  if (hit && state.dano > 0 && !hasTarget) notes.push(t("Card.Notes.MagicManualDamage"));
   addRerollButton(buttons, state, outcome.outcomeClass, actor);
   addDefectButtons(buttons, actor, state);
 
@@ -979,6 +986,20 @@ async function applyPowerDamageFromMessage(message) {
   if (!(oc === "exito" || oc === "critico")) { ui.notifications.warn(t("Notifications.AttackNotHit")); return; }
   if (state.damageApplied) return;
   if (!(state.dano > 0)) { ui.notifications.warn(t("Notifications.PowerNoDamage")); return; }
+  const hasTarget = !!state.targetActorUuid;
+  if (!hasTarget) {
+    // Poder llançat sense objectiu seleccionat: es mostra el dany fix al xat per aplicar-lo manualment
+    state.damageApplied = true;
+    const built = await magicCardData(actor, state);
+    await refreshCardMessage(message, built.cardData, built.flags);
+    await sendNotice(actor, {
+      title: t("Card.Titles.PowerDamage"), actorName: actor.name, img: actor.img, noticeClass: "ys-chat-dano",
+      bodyHtml: esc(t("Card.Notes.PowerDamageManualBody", { power: state.poderName || t("Card.Titles.Magic"), dano: state.dano })),
+      rows: [{ label: t("Card.Rows.DamageTotal"), value: `${state.dano}` }],
+      notes: [t("Card.Notes.PowerDamageArmor")]
+    }, { notice: "powerDamage" });
+    return;
+  }
   const target = resolveTargetToken(state.targetId) ?? (await resolveActorByUuid(state.targetActorUuid))?.token?.object ?? null;
   const targetActor = target?.actor ?? await resolveActorByUuid(state.targetActorUuid);
   if (!targetActor) { ui.notifications.warn(t("Notifications.SelectTargetDamage")); return; }
@@ -1205,18 +1226,24 @@ export async function openAttackRoll(actor, index) {
   const arma = actor.system.armas?.[index];
   if (!arma) return null;
   const target = getTargetToken();
-  if (!target) {
-    ui.notifications.warn(t("Notifications.SelectTargetAttack"));
-    return null;
-  }
+  const hasTarget = !!target;
   const skillKey = arma.ataque === "punteria" ? "punteria" : "lucha";
-  const meta = SKILLS[skillKey];
   const d = actor.system.derived;
   const armorPen = skillKey === "lucha" ? d.penProteccion : 0;
-  const fields = [
-    { type: "note", label: t("Dialog.Attack.NoteTarget", { weapon: esc(arma.nombre), attack: armaAtaqueLabel(arma.ataque), target: esc(target.name), defense: targetDefense(target.actor) }) },
+  const fields = [];
+  if (hasTarget) {
+    fields.push({ type: "note", label: t("Dialog.Attack.NoteTarget", { weapon: esc(arma.nombre), attack: armaAtaqueLabel(arma.ataque), target: esc(target.name), defense: targetDefense(target.actor) }) });
+  } else {
+    fields.push({ type: "note", label: t("Dialog.Attack.NoteManualTarget", { weapon: esc(arma.nombre), attack: armaAtaqueLabel(arma.ataque) }) });
+  }
+  fields.push(
     { type: "note", label: diceSummaryNote(actor, skillKey, armorPen) },
-    { type: "note", label: resourcesNote(actor) },
+    { type: "note", label: resourcesNote(actor) }
+  );
+  if (!hasTarget) {
+    fields.push({ type: "number", name: "manualDefense", label: t("Dialog.Attack.ManualDefense"), value: getDC(), min: 0 });
+  }
+  fields.push(
     { type: "checkbox", name: "profesion", label: t("Dialog.IsProfession"), value: false },
     { type: "number", name: "ayuda", label: t("Dialog.HelpersAtk"), value: 0, min: 0, max: 6 },
     { type: "number", name: "ayudaDados", label: t("Dialog.HelpDice"), value: 0, min: 0, max: 5 },
@@ -1224,9 +1251,10 @@ export async function openAttackRoll(actor, index) {
     recuerdoField(actor),
     { type: "number", name: "penExtra", label: t("Dialog.Attack.PenExtra"), value: 0, min: 0 },
     { type: "number", name: "apuntar", label: t(apuntarMultiplicador(arma) === 2 ? "Dialog.Attack.ApuntarRanged" : "Dialog.Attack.ApuntarMelee"), value: 0, min: 0, max: 5 }
-  ];
-  if (skillKey === "lucha") fields.push({ type: "checkbox", name: "noquear", label: t("Dialog.Attack.Knockout"), value: false });
-  if (skillKey === "punteria") {
+  );
+  // Les opcions lligades al token objectiu (noquejar, ràfega, cobertura, foscor) només apareixen si hi ha objectiu seleccionat.
+  if (hasTarget && skillKey === "lucha") fields.push({ type: "checkbox", name: "noquear", label: t("Dialog.Attack.Knockout"), value: false });
+  if (hasTarget && skillKey === "punteria") {
     if (arma.automatica) {
       fields.push({ type: "checkbox", name: "rafaga", label: t("Dialog.Attack.Rafaga", { count: Math.max(1, getTargetTokens().length) }), value: false });
       fields.push({ type: "note", label: t("Dialog.Attack.RafagaHint") });
@@ -1236,10 +1264,8 @@ export async function openAttackRoll(actor, index) {
       options: COVER_VALUES.map((v, i) => ({ value: String(v), label: t(`Dialog.Attack.Cover_${v}`) }))
     });
   }
-  fields.push(
-    { type: "checkbox", name: "foscor", label: t("Dialog.Attack.Darkness"), value: false },
-    { type: "number", name: "bonus", label: t("Dialog.OtherMods"), value: 0 }
-  );
+  if (hasTarget) fields.push({ type: "checkbox", name: "foscor", label: t("Dialog.Attack.Darkness"), value: false });
+  fields.push({ type: "number", name: "bonus", label: t("Dialog.OtherMods"), value: 0 });
   const opts = await openRollDialog({
     title: t("Dialog.Attack.Title", { weapon: arma.nombre }),
     fields, width: 500,
@@ -1266,7 +1292,7 @@ export async function rollAttack(actor, index, opts = {}) {
   const rafagaReq = !!opts.rafaga && skillKey === "punteria" && !!arma.automatica;
   if (rafagaReq) {
     let targets = getTargetTokens();
-    if (!targets.length) { ui.notifications.warn(t("Notifications.SelectTargetAttack")); return null; }
+    if (!targets.length) { ui.notifications.warn(t("Notifications.RafagaNoTargets")); return null; }
     if (targets.length > 5) { ui.notifications.warn(t("Notifications.RafagaMax")); targets = targets.slice(0, 5); }
     // Ràfega: cada objectiu és una tirada independent. La proeza es gasta per cada tirada,
     // per tant cal validar abans que n'hi ha prou per a tots els objectius.
@@ -1296,26 +1322,37 @@ export async function rollAttack(actor, index, opts = {}) {
 async function rollSingleAttack(actor, index, opts, { target, rafaga = null } = {}) {
   const arma = actor.system.armas?.[index];
   if (!arma) throw new Error(t("Errors.WeaponNotFound"));
-  if (!target) { ui.notifications.warn(t("Notifications.SelectTargetAttack")); return null; }
-  const targetId = target.document?.id ?? target.id;
-  const targetActor = target.actor;
+  const manualTarget = !target;
+  const targetId = target ? (target.document?.id ?? target.id) : null;
+  const targetActor = target?.actor ?? null;
   const skillKey = arma.ataque === "punteria" ? "punteria" : "lucha";
-  const meta = SKILLS[skillKey];
   const sys = actor.system;
   const d = sys.derived;
 
-  // Defensa efectiva del objetivo
-  const defenseOriginal = targetDefense(targetActor);
-  const surprised = hasStatus(targetActor, "ys-sorprendido");
-  const immobilized = hasStatus(targetActor, "ys-inmovilizado");
-  let defense = defenseOriginal;
+  // Defensa efectiva: la de l'actor objectiu o una Defensa manual si no hi ha cap objectiu seleccionat
+  let defenseOriginal;
+  let defense;
   let halvedReason = null;
-  if (surprised || immobilized) { defense = Math.floor(defense / 2); halvedReason = surprised ? "surprised" : "immobilized"; }
-  const coverBonus = skillKey === "punteria" ? (COVER_VALUES.includes(Number(opts.cover)) ? Number(opts.cover) : 0) : 0;
-  const foscor = !!opts.foscor;
-  const darknessBonus = foscor ? 5 : 0;
-  const rafagaBonus = rafaga ? rafaga.count * 2 : 0;
-  defense += coverBonus + darknessBonus + rafagaBonus;
+  let coverBonus = 0;
+  let darknessBonus = 0;
+  let rafagaBonus = 0;
+  if (manualTarget) {
+    const manualInput = Number(opts.manualDefense);
+    const manualDefense = Number.isFinite(manualInput) ? Math.max(0, Math.floor(manualInput)) : Math.max(0, Math.floor(Number(getDC()) || 10));
+    defenseOriginal = manualDefense;
+    defense = manualDefense;
+  } else {
+    defenseOriginal = targetDefense(targetActor);
+    const surprised = hasStatus(targetActor, "ys-sorprendido");
+    const immobilized = hasStatus(targetActor, "ys-inmovilizado");
+    defense = defenseOriginal;
+    if (surprised || immobilized) { defense = Math.floor(defense / 2); halvedReason = surprised ? "surprised" : "immobilized"; }
+    coverBonus = skillKey === "punteria" ? (COVER_VALUES.includes(Number(opts.cover)) ? Number(opts.cover) : 0) : 0;
+    darknessBonus = opts.foscor ? 5 : 0;
+    rafagaBonus = rafaga ? rafaga.count * 2 : 0;
+    defense += coverBonus + darknessBonus + rafagaBonus;
+  }
+  const foscor = !manualTarget && !!opts.foscor;
 
   const baseDice = Number(sys.skills?.[skillKey]) || 0;
   const recuerdoReq = !!opts.recuerdo && isPJ(actor) && !sys.recuerdo_usado;
@@ -1329,7 +1366,7 @@ async function rollSingleAttack(actor, index, opts, { target, rafaga = null } = 
   const penPoder = d.penPoder || 0;
   const rawDice = baseDice + extraDice + helpDice - penSalud - armorPen - penExtra - penPoder;
   const availableDice = clamp(rawDice, 0, 5);
-  const noquear = !!opts.noquear && skillKey === "lucha";
+  const noquear = !manualTarget && !!opts.noquear && skillKey === "lucha";
   let apuntarSolicitado = Math.max(0, Math.floor(Number(opts.apuntar) || 0));
   if (noquear) apuntarSolicitado = Math.max(1, apuntarSolicitado);
   const apuntar = Math.min(apuntarSolicitado, availableDice);
@@ -1345,8 +1382,8 @@ async function rollSingleAttack(actor, index, opts, { target, rafaga = null } = 
       proeza: proezaReq, recuerdo: recuerdoReq, penExtra, bonus: Number(opts.bonus) || 0,
       apuntarSolicitado, apuntar, apuntarMult, foscor, noquear, cover: coverBonus
     },
-    targetId, targetName: target.name, targetActorUuid: targetActor?.uuid ?? null,
-    defenseOriginal, defense, halvedReason, coverBonus, darknessBonus, targetArmor: targetArmor(targetActor),
+    targetId, targetName: target?.name ?? "", targetActorUuid: targetActor?.uuid ?? null, manualTarget,
+    defenseOriginal, defense, halvedReason, coverBonus, darknessBonus, targetArmor: manualTarget ? 0 : targetArmor(targetActor),
     rafagaCount: rafaga?.count ?? 0, rafagaAmmo: rafaga?.ammo ?? null,
     rawDice, baseDice, extraDice, extraSource, helpDice, penSalud, armorPen, penExtra, penPoder,
     apuntar, apuntarMult, noquear, pifiaKind: pifiaKindForWeapon(arma),
@@ -1408,8 +1445,12 @@ async function attackCardData(actor, state) {
   const hits = outcomeClass === "exito" || outcomeClass === "critico";
 
   const notes = [];
-  const armorText = state.targetArmor ? t("Card.Notes.AttackTargetArmor", { armor: state.targetArmor }) : "";
-  notes.push(t("Card.Notes.AttackTarget", { target: state.targetName, defense: state.defense, armor: armorText }));
+  if (state.manualTarget) {
+    notes.push(t("Card.Notes.AttackManualTarget", { defense: state.defense }));
+  } else {
+    const armorText = state.targetArmor ? t("Card.Notes.AttackTargetArmor", { armor: state.targetArmor }) : "";
+    notes.push(t("Card.Notes.AttackTarget", { target: state.targetName, defense: state.defense, armor: armorText }));
+  }
   if (state.halvedReason === "surprised") notes.push(t("Card.Notes.TargetSurprised", { value: state.defenseOriginal, halved: Math.floor(state.defenseOriginal / 2) }));
   else if (state.halvedReason === "immobilized") notes.push(t("Card.Notes.TargetImmobilized", { value: state.defenseOriginal, halved: Math.floor(state.defenseOriginal / 2) }));
   if (state.coverBonus) notes.push(t("Card.Notes.Cover", { bonus: fmtSigned(state.coverBonus) }));
@@ -1522,11 +1563,8 @@ export function getLastAttackApuntar(actor, index) {
 export async function openDamageRoll(actor, index, overrides = {}) {
   const arma = actor.system.armas?.[index];
   if (!arma) return null;
-  const target = resolveTargetToken(overrides.targetTokenId);
-  if (!target) {
-    ui.notifications.warn(t("Notifications.SelectTargetDamage"));
-    return null;
-  }
+  const target = overrides.manualOnly ? null : resolveTargetToken(overrides.targetTokenId);
+  const manualTarget = !target;
   const danoTotal = armaDanoTotal(arma, actor.system.attributes);
   const maxProezasBase = maxProezasDano(arma);
   // Només els PJ tenen proeses, i no se'n poden gastar més de les que els queden.
@@ -1538,26 +1576,33 @@ export async function openDamageRoll(actor, index, overrides = {}) {
     ? clamp(Math.max(0, Number(overrides.apuntar) || 0), 0, 5)
     : lastApuntar);
   const defaultCritico = !!overrides.critico;
-  const armor = targetArmor(target.actor);
+  const armor = manualTarget ? Math.max(0, Math.floor(Number(overrides.manualArmor) || 0)) : targetArmor(target.actor);
   const fields = [
-    { type: "note", label: t("Dialog.Damage.Note", { weapon: esc(arma.nombre), total: danoTotal, base: arma.dano_base, bonus: armaBonifLabel(arma.bonif), target: esc(target.name), armor: armor ? t("Dialog.Damage.NoteArmor", { armor }) : "" }) },
+    manualTarget
+      ? { type: "note", label: t("Dialog.Damage.NoteManual", { weapon: esc(arma.nombre), total: danoTotal, base: arma.dano_base, bonus: armaBonifLabel(arma.bonif) }) }
+      : { type: "note", label: t("Dialog.Damage.Note", { weapon: esc(arma.nombre), total: danoTotal, base: arma.dano_base, bonus: armaBonifLabel(arma.bonif), target: esc(target.name), armor: armor ? t("Dialog.Damage.NoteArmor", { armor }) : "" }) },
     ...(noquear ? [{ type: "note", label: t("Dialog.Damage.KnockoutNote") }] : []),
     ...(defaultApuntar > 0 ? [{ type: "note", label: t("Dialog.Damage.LastApuntar", { dice: defaultApuntar, bonus: defaultApuntar * apuntarMult }) }] : []),
+    ...(manualTarget ? [{ type: "number", name: "manualArmor", label: t("Dialog.Damage.ManualArmor"), value: armor, min: 0 }] : []),
     { type: "number", name: "proezasDano", label: t(maxProezasBase === 3 ? "Dialog.Damage.ProezasFirearm" : "Dialog.Damage.Proezas", { max: maxProezas }), value: 0, min: 0, max: maxProezas, disabled: maxProezas <= 0 },
     ...(noquear ? [] : [{ type: "number", name: "apuntar", label: t(apuntarMult === 2 ? "Dialog.Damage.ApuntarRanged" : "Dialog.Damage.ApuntarMelee"), value: defaultApuntar, min: 0, max: 5 }]),
     { type: "checkbox", name: "critico", label: t("Dialog.Damage.Crit"), value: defaultCritico }
   ];
-  const opts = await openRollDialog({ title: t("Dialog.Damage.Title", { weapon: arma.nombre }), fields, okLabel: t("Dialog.ApplyDamage") });
+  const opts = await openRollDialog({
+    title: t("Dialog.Damage.Title", { weapon: arma.nombre }),
+    fields,
+    okLabel: t(manualTarget ? "Dialog.RollDamage" : "Dialog.ApplyDamage")
+  });
   if (!opts) return null;
-  return rollDamage(actor, index, { ...opts, noquear, targetTokenId: overrides.targetTokenId });
+  return rollDamage(actor, index, { ...opts, noquear, targetTokenId: overrides.targetTokenId, manualOnly: !!overrides.manualOnly });
 }
 
 export async function rollDamage(actor, index, opts = {}) {
   const arma = actor.system.armas?.[index];
   if (!arma) throw new Error(t("Errors.WeaponNotFound"));
-  const target = resolveTargetToken(opts.targetTokenId);
-  if (!target) { ui.notifications.warn(t("Notifications.SelectTargetDamage")); return null; }
-  const targetActor = target.actor;
+  const target = opts.manualOnly ? null : resolveTargetToken(opts.targetTokenId);
+  const manualTarget = !target;
+  const targetActor = target?.actor ?? null;
 
   const critico = !!opts.critico;
   const noquear = !!opts.noquear;
@@ -1595,7 +1640,7 @@ export async function rollDamage(actor, index, opts = {}) {
     apuntarTotal = Number(apuntarRoll.total) || 0;
   }
 
-  const armor = critico ? 0 : targetArmor(targetActor);
+  const armor = critico ? 0 : (manualTarget ? Math.max(0, Math.floor(Number(opts.manualArmor) || 0)) : targetArmor(targetActor));
   const total = Math.max(0, fixed + proezasTotal + apuntarTotal - armor);
 
   const rows = [
@@ -1611,26 +1656,33 @@ export async function rollDamage(actor, index, opts = {}) {
   if (proezasSolicitadas > proezas) notes.push(t("Card.Notes.ProezasCap", { max: maxProezasBase, applied: proezas }));
   if (proezas > 0) notes.push(t("Card.Notes.ProezasExplode", { count: proezas }));
   if (apuntarDados > 0) notes.push(t("Card.Notes.ApuntarDice", { count: apuntarDados }));
-  notes.push(t(critico ? "Card.Notes.CritDamage" : "Card.Notes.ArmorReduces"));
+  if (manualTarget) {
+    notes.push(t(critico ? "Card.Notes.CritDamage" : "Card.Notes.ManualArmor", { armor }));
+    notes.push(t("Card.Notes.DamageManualTarget"));
+  } else {
+    notes.push(t(critico ? "Card.Notes.CritDamage" : "Card.Notes.ArmorReduces"));
+  }
 
   let saludText = "";
   let applied = false;
-  const hasSalud = targetActor?.system?.salud && typeof targetActor.system.salud.value === "number";
-  if (hasSalud) {
-    const before = Number(targetActor.system.salud.value) || 0;
-    const after = Math.max(0, before - total);
-    try {
-      await targetActor.update({ "system.salud.value": after });
-      applied = true;
-      saludText = `${before} → ${after}`;
-      rows.push({ label: t("Card.Rows.TargetHealth", { target: target.name }), value: saludText });
-      if (after === 0) notes.push(t("Card.Notes.TargetDown", { target: target.name }));
-    } catch (err) {
-      console.warn("Ysystem3 | No se pudo aplicar el daño al objetivo", err);
-      notes.push(t("Card.Notes.NoPermissionTarget", { target: target.name }));
+  if (!manualTarget) {
+    const hasSalud = targetActor?.system?.salud && typeof targetActor.system.salud.value === "number";
+    if (hasSalud) {
+      const before = Number(targetActor.system.salud.value) || 0;
+      const after = Math.max(0, before - total);
+      try {
+        await targetActor.update({ "system.salud.value": after });
+        applied = true;
+        saludText = `${before} → ${after}`;
+        rows.push({ label: t("Card.Rows.TargetHealth", { target: target.name }), value: saludText });
+        if (after === 0) notes.push(t("Card.Notes.TargetDown", { target: target.name }));
+      } catch (err) {
+        console.warn("Ysystem3 | No se pudo aplicar el daño al objetivo", err);
+        notes.push(t("Card.Notes.NoPermissionTarget", { target: target.name }));
+      }
+    } else {
+      notes.push(t("Card.Notes.NoHealthTarget", { target: target.name }));
     }
-  } else {
-    notes.push(t("Card.Notes.NoHealthTarget", { target: target.name }));
   }
 
   const cardData = {
@@ -1638,10 +1690,13 @@ export async function rollDamage(actor, index, opts = {}) {
     actorName: actor.name, img: actor.img, total, dice: null,
     outcome: t(applied ? "Outcomes.dano" : "Outcomes.danoPendiente"),
     outcomeClass: "dano",
-    dcLabel: t("Card.Labels.Target", { target: target.name }),
+    dcLabel: manualTarget ? t("Card.Labels.NoTarget") : t("Card.Labels.Target", { target: target.name }),
     rows, notes, chatActionsHtml: ""
   };
-  const message = await sendCard(actor, cardData, null, { type: "damage", actorId: actor.id, weapon: arma.nombre, target: target.name, total, saludText, applied, noquear });
+  const message = await sendCard(actor, cardData, null, {
+    type: "damage", actorId: actor.id, weapon: arma.nombre, target: target?.name ?? null,
+    total, saludText, applied, noquear, manualTarget
+  });
   return { total, fixed, proezasTotal, apuntarTotal, armor, saludText, applied, message };
 }
 
@@ -1659,7 +1714,8 @@ export async function openDamageRollFromChat(data = {}) {
     critico: String(data.critico) === "1" || data.critico === true,
     apuntar: Number(data.apuntar) || 0,
     noquear: String(data.noquear) === "1" || data.noquear === true,
-    targetTokenId: data.targetId || null
+    targetTokenId: data.targetId || null,
+    manualOnly: data.manualOnly === true || String(data.manualOnly) === "1"
   });
 }
 
@@ -1814,7 +1870,8 @@ async function applyDamageFromMessage(message) {
     critico: oc === "critico",
     apuntar: state.noquear ? 0 : state.apuntar,
     noquear: !!state.noquear,
-    targetTokenId: state.targetId
+    targetTokenId: state.targetId,
+    manualOnly: !!state.manualTarget
   });
   if (!result) return null; // diàleg cancel·lat: el botó continua disponible
   state.damageApplied = true;

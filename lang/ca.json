@@ -45,7 +45,8 @@
       "SurprisedOn": "{actor} marcat com a sorprès (Defensa a la meitat; no actua el 1r torn).",
       "SurprisedOff": "S'ha llevat l'estat sorprès a {actor}.",
       "DamageAlreadyApplied": "Aquest atac ja ha aplicat el dany; no es pot convertir el crític després.",
-      "RafagaProezaCost": "Ràfega: la proeza es gasta per cada objectiu; calen {cost} proeses i només en tens {available}."
+      "RafagaProezaCost": "Ràfega: la proeza es gasta per cada objectiu; calen {cost} proeses i només en tens {available}.",
+      "RafagaNoTargets": "Ràfega: selecciona almenys un objectiu (target) abans de disparar."
     },
     "Errors": {
       "WeaponNotFound": "Arma no trobada"
@@ -423,7 +424,9 @@
         "Darkness": "Foscor (+5 a la Defensa efectiva de l'objectiu)",
         "Knockout": "Noquejar (requereix 1D d'apuntar; cos a cos)",
         "Rafaga": "Ràfega (dispara a tots els objectius seleccionats: {count})",
-        "RafagaHint": "Ràfega: cada objectiu fa una tirada independent. La proeza es gasta per cada objectiu i el Recuerdo quan… només s'aplica a la primera tirada."
+        "RafagaHint": "Ràfega: cada objectiu fa una tirada independent. La proeza es gasta per cada objectiu i el Recuerdo quan… només s'aplica a la primera tirada.",
+        "NoteManualTarget": "<b>{weapon}</b> · {attack} · Sense objectiu seleccionat: indica la Defensa manual de l'objectiu (per defecte, la DC del sistema).",
+        "ManualDefense": "Defensa de l'objectiu (manual)"
       },
       "Damage": {
         "Title": "Dany de {weapon}",
@@ -435,7 +438,9 @@
         "ApuntarMelee": "Daus sacrificats per apuntar en l'atac (1D de dany cadascun; no exploten)",
         "ApuntarRanged": "Daus sacrificats per apuntar en l'atac (2D de dany cadascun; no exploten)",
         "Crit": "¡Crític! (dany fix ×2; ignora armadura)",
-        "KnockoutNote": "Noqueig: el dany fix es redueix a la meitat (mínim 1); no s'apliquen daus d'apuntar. Després cal que l'objectiu superi una Resistència Física amb 2D o caurà inconscient."
+        "KnockoutNote": "Noqueig: el dany fix es redueix a la meitat (mínim 1); no s'apliquen daus d'apuntar. Després cal que l'objectiu superi una Resistència Física amb 2D o caurà inconscient.",
+        "NoteManual": "<b>{weapon}</b> · Dany fix: <b>{total}</b> (base {base} + {bonus}) · Sense objectiu seleccionat: el dany es calcularà amb l'armadura manual indicada i no s'aplicarà automàticament.",
+        "ManualArmor": "Armadura de l'objectiu (manual)"
       },
       "DarknessSkill": "Foscor ({delta} a la DC)",
       "HelpDice": "Daus prestats per ajuda (Ajudar): +1D cadascun",
@@ -448,7 +453,8 @@
       "RecuerdoAvailable": "disponible",
       "RecuerdoSpentShort": "usat aquesta sessió",
       "ResourcesNotePJ": "Proeses: {proezas}/{max} · Recuerdo quan…: {recuerdo} · Poder: {poder}",
-      "ResourcesNotePNJ": "Poder: {poder}"
+      "ResourcesNotePNJ": "Poder: {poder}",
+      "RollDamage": "Tirar dany"
     },
     "Card": {
       "Titles": {
@@ -463,11 +469,12 @@
         "TargetValue": "Objectiu {value}",
         "Defense": "Defensa {value}",
         "Target": "Objectiu: {target}",
-        "EffectiveDC": "DC {eff} (DC {dc} / {label} {value})"
+        "EffectiveDC": "DC {eff} (DC {dc} / {label} {value})",
+        "NoTarget": "Sense objectiu"
       },
       "Actions": {
         "Damage": "Dany",
-        "DamageTitle": "Obrir el diàleg de dany d'aquest atac (objectiu, crític i daus apuntats ja preparats)"
+        "DamageTitle": "Obrir el diàleg de dany d'aquest atac (objectiu, crític i daus apuntats ja preparats; si no hi ha objectiu, el dany es mostra al xat per aplicar-lo manualment)"
       },
       "Rows": {
         "Dice": "Daus",
@@ -571,7 +578,12 @@
         "TargetImmobilized": "Objectiu immobilitzat: Defensa a la meitat ({halved} en lloc de {value}).",
         "TargetSurprised": "Objectiu sorprès: Defensa a la meitat ({halved} en lloc de {value}).",
         "RafagaProeza": "Ràfega: s'ha descomptat 1 proesa per aquesta tirada (1 per objectiu; {count} en total).",
-        "RafagaRecuerdo": "Ràfega: el Recuerdo quan… només s'aplica a la primera tirada (aquesta)."
+        "RafagaRecuerdo": "Ràfega: el Recuerdo quan… només s'aplica a la primera tirada (aquesta).",
+        "AttackManualTarget": "Sense objectiu seleccionat: la tirada es compara amb una Defensa manual de {defense}. El dany no s'aplicarà automàticament a cap actor.",
+        "DamageManualTarget": "Sense objectiu seleccionat: el dany no s'ha aplicat automàticament. Aplica'l manualment a l'objectiu.",
+        "ManualArmor": "S'ha restat l'armadura manual indicada ({armor}).",
+        "MagicManualDamage": "Sense objectiu seleccionat: el dany del poder es mostrarà al xat per aplicar-lo manualment.",
+        "PowerDamageManualBody": "Dany del poder «{power}»: {dano} punts. Sense objectiu seleccionat: no s'ha aplicat automàticament; aplica'l manualment."
       },
       "Buttons": {
         "ApplyPowerDamage": "Aplicar dany ({dano})",
@@ -585,7 +597,9 @@
         "RerollProeza": "Repetir amb 1 proesa",
         "RerollProezaTitle": "Gastar 1 proesa per repetir els daus triats (no pot fer crític)",
         "TargetFort2D": "RF objectiu (2D)",
-        "TargetFort2DTitle": "Tirar la Resistència Física de l'objectiu amb 2D (noqueig)"
+        "TargetFort2DTitle": "Tirar la Resistència Física de l'objectiu amb 2D (noqueig)",
+        "RollPowerDamage": "Dany del poder ({dano})",
+        "RollPowerDamageTitle": "Mostrar el dany fix del poder al xat (sense objectiu seleccionat; s'aplicarà manualment)"
       }
     },
     "Statuses": {
@@ -693,7 +707,16 @@
       "ImmobilizeSuccess": "{target} queda immobilitzat: Agilitat/2 i només pot intentar Zafar-se. Es pot desplaçar 1 m per torn.",
       "ImmobilizeTitle": "Immobilitzar",
       "LluitaLabel": "Lluita (DES)",
-      "AgiHelpNotAlly": "El token seleccionat no és un aliat; tria'n un altre o no seleccionis cap objectiu."
+      "AgiHelpNotAlly": "El token seleccionat no és un aliat; tria'n un altre o no seleccionis cap objectiu.",
+      "ManualTargetNote": "Sense objectiu seleccionat: la tirada es compara amb una DC manual i el resultat no s'aplica automàticament a cap token.",
+      "ManualDC": "DC manual de l'oponent",
+      "GenericTarget": "l'objectiu",
+      "ImmobilizeBodyManual": "{actor} intenta immobilitzar l'objectiu (DC manual {dc}).",
+      "ImmobilizeSuccessManual": "Supera la DC manual: l'objectiu queda immobilitzat (Agilitat/2 i només pot intentar Zafar-se; es pot desplaçar 1 m per torn). Aplica-ho manualment.",
+      "ImmobilizeFailManual": "No aconsegueix immobilitzar l'objectiu.",
+      "FreeBodyManual": "{actor} intenta zafar-se (DC manual {dc}).",
+      "FreeSuccessManual": "{actor} es zafa! No pot ser immobilitzat de nou pel mateix enemic en aquest torn ni el següent (si escau, recorda-ho al Combat Tracker).",
+      "FreeFailManual": "{actor} no aconsegueix zafar-se."
     },
     "Talentos": {
       "Category": "Categoria",

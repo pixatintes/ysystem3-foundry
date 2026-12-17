@@ -456,11 +456,11 @@ export async function toggleSurprised(actor) {
   if (ok) ui.notifications.info(t(active ? "Notifications.SurprisedOn" : "Notifications.SurprisedOff", { actor: actor.name }));
 }
 
-async function openSimpleCombatDialog({ actor, title, targetName, dc, dcLabel, attrKey, skillKey, onRoll }) {
+async function openSimpleCombatDialog({ actor, title, targetName, dc, dcLabel, attrKey, skillKey, manualDc = false, onRoll }) {
   const sys = actor.system; const d = sys.derived;
   const armorPen = ARMOR_PENALTY_ATTRS.has(attrKey) ? d.penProteccion : 0;
   let note = t("Dialog.Skill.NoteBase", {
-    label: dcLabel, attr: attrAbbr(attrKey), dice: Number(sys.skills?.[skillKey]) || 0,
+    label: skillLabel(skillKey), attr: attrAbbr(attrKey), dice: Number(sys.skills?.[skillKey]) || 0,
     value: `${Number(sys.attributes[attrKey]) >= 0 ? "+" : "−"}${Math.abs(Number(sys.attributes[attrKey]) || 0)}`
   });
   note += t("Dialog.Skill.NotePenSalud", { pen: d.penSalud });
@@ -468,7 +468,10 @@ async function openSimpleCombatDialog({ actor, title, targetName, dc, dcLabel, a
   if (d.penPoder) note += t("Dialog.Skill.NotePenPoder", { pen: d.penPoder });
   note += t("Dialog.Skill.NoteMax");
   const fields = [
-    { type: "note", label: t("Combat.DCObjective", { target: targetName, dc }) + " · " + dcLabel },
+    manualDc
+      ? { type: "note", label: t("Combat.ManualTargetNote") }
+      : { type: "note", label: t("Combat.DCObjective", { target: targetName, dc }) + " · " + dcLabel },
+    ...(manualDc ? [{ type: "number", name: "manualDc", label: t("Combat.ManualDC"), value: dc, min: 0 }] : []),
     { type: "note", label: note },
     { type: "note", label: rolls.resourcesNoteFor(actor) },
     { type: "number", name: "ayuda", label: t("Dialog.HelpersSkill"), value: 0, min: 0, max: 5 },
@@ -479,31 +482,34 @@ async function openSimpleCombatDialog({ actor, title, targetName, dc, dcLabel, a
   ];
   const opts = await rolls.openRollDialog({ title, fields });
   if (!opts) return null;
-  await onRoll(opts);
+  const effectiveDc = manualDc ? Math.max(0, Math.floor(Number(opts.manualDc) || 0)) : dc;
+  await onRoll(opts, effectiveDc);
 }
 
 export async function immobilize(actor) {
   const target = rolls.getTargetToken();
-  if (!target?.actor) { ui.notifications.warn(t("Notifications.SelectTargetAttack")); return; }
-  const targetActor = target.actor;
-  const dc = (Number(targetActor.system.derived?.agi) || 0) + 3;
+  const targetActor = target?.actor ?? null;
+  const hasTarget = !!targetActor;
+  const dc = hasTarget ? (Number(targetActor.system.derived?.agi) || 0) + 3 : Math.max(0, Number(rolls.getDC()) || 10);
+  const targetName = hasTarget ? target.name : t("Combat.GenericTarget");
   await openSimpleCombatDialog({
-    actor, title: t("Combat.ImmobilizeTitle"), targetName: target.name, dc, dcLabel: t("Combat.LluitaLabel"), attrKey: "des", skillKey: "lucha",
-    onRoll: async (opts) => {
-      const res = await resolveSimpleRoll(actor, "lucha", "des", opts, dc);
-      const hit = res.success || res.isCrit;
+    actor, title: t("Combat.ImmobilizeTitle"), targetName, dc, dcLabel: t("Combat.LluitaLabel"), attrKey: "des", skillKey: "lucha", manualDc: !hasTarget,
+    onRoll: async (opts, effectiveDc) => {
+      const res = await resolveSimpleRoll(actor, "lucha", "des", opts, effectiveDc);
+      const hit = !res.isPifia && (res.success || res.isCrit);
       let statusOk = true; let statusNote = "";
-      if (hit && !res.isPifia) {
+      if (hasTarget && hit) {
         statusOk = await setStatusSafe(targetActor, "ys-inmovilizado", true);
         if (!statusOk) statusNote = t("Notifications.ApplyStatusManually");
       }
-      const notes = [t(hit ? "Combat.ImmobilizeSuccess" : "Combat.ImmobilizeFail", { target: target.name, actor: actor.name })];
+      const noteKey = hasTarget ? (hit ? "Combat.ImmobilizeSuccess" : "Combat.ImmobilizeFail") : (hit ? "Combat.ImmobilizeSuccessManual" : "Combat.ImmobilizeFailManual");
+      const notes = [t(noteKey, { target: targetName, actor: actor.name })];
       if (statusNote) notes.push(statusNote);
       if (res.isPifia) notes.push(t("Card.Notes.PifiaSkill"));
       if (res.isCrit) { notes.push(t("Card.Notes.CritSkill")); if (isPJ(actor)) notes.push(t("Card.Notes.CritProeza", { actor: actor.name })); }
       await sendNotice(actor, {
         title: t("Combat.ImmobilizeTitle"), actorName: actor.name, img: actor.img, noticeClass: hit ? "ys-chat-exito" : "",
-        bodyHtml: esc(t("Combat.ImmobilizeBody", { actor: actor.name, target: target.name, dc })),
+        bodyHtml: esc(hasTarget ? t("Combat.ImmobilizeBody", { actor: actor.name, target: targetName, dc: effectiveDc }) : t("Combat.ImmobilizeBodyManual", { actor: actor.name, dc: effectiveDc })),
         rows: res.rows, notes, chatActionsHtml: ""
       }, { notice: "immobilize" });
     }
@@ -512,23 +518,25 @@ export async function immobilize(actor) {
 
 export async function freeSelf(actor) {
   const target = rolls.getTargetToken();
-  if (!target?.actor) { ui.notifications.warn(t("Notifications.SelectTargetAttack")); return; }
-  const targetActor = target.actor;
-  const dc = (Number(targetActor.system.derived?.agi) || 0) + 3;
+  const targetActor = target?.actor ?? null;
+  const hasTarget = !!targetActor;
+  const dc = hasTarget ? (Number(targetActor.system.derived?.agi) || 0) + 3 : Math.max(0, Number(rolls.getDC()) || 10);
+  const targetName = hasTarget ? target.name : t("Combat.GenericTarget");
   await openSimpleCombatDialog({
-    actor, title: t("Combat.FreeTitle"), targetName: target.name, dc, dcLabel: t("Combat.FuerzaBrutaLabel"), attrKey: "fue", skillKey: "fuerza_bruta",
-    onRoll: async (opts) => {
-      const res = await resolveSimpleRoll(actor, "fuerza_bruta", "fue", opts, dc);
+    actor, title: t("Combat.FreeTitle"), targetName, dc, dcLabel: t("Combat.FuerzaBrutaLabel"), attrKey: "fue", skillKey: "fuerza_bruta", manualDc: !hasTarget,
+    onRoll: async (opts, effectiveDc) => {
+      const res = await resolveSimpleRoll(actor, "fuerza_bruta", "fue", opts, effectiveDc);
       const ok = (res.success || res.isCrit) && !res.isPifia;
       let removed = false;
       if (ok) removed = await setStatusSafe(actor, "ys-inmovilizado", false);
-      const notes = [t(ok ? "Combat.FreeSuccess" : "Combat.FreeFail", { actor: actor.name, target: target.name })];
+      const noteKey = hasTarget ? (ok ? "Combat.FreeSuccess" : "Combat.FreeFail") : (ok ? "Combat.FreeSuccessManual" : "Combat.FreeFailManual");
+      const notes = [t(noteKey, { actor: actor.name, target: targetName })];
       if (ok) notes.push(t(removed ? "Combat.FreeStatusRemoved" : "Combat.FreeStatusRemoveManually"));
       if (res.isPifia) notes.push(t("Card.Notes.PifiaSkill"));
       if (res.isCrit) { notes.push(t("Card.Notes.CritSkill")); if (isPJ(actor)) notes.push(t("Card.Notes.CritProeza", { actor: actor.name })); }
       await sendNotice(actor, {
         title: t("Combat.FreeTitle"), actorName: actor.name, img: actor.img, noticeClass: ok ? "ys-chat-exito" : "",
-        bodyHtml: esc(t("Combat.FreeBody", { actor: actor.name, target: target.name, dc })),
+        bodyHtml: esc(hasTarget ? t("Combat.FreeBody", { actor: actor.name, target: targetName, dc: effectiveDc }) : t("Combat.FreeBodyManual", { actor: actor.name, dc: effectiveDc })),
         rows: res.rows, notes, chatActionsHtml: ""
       }, { notice: "free" });
     }

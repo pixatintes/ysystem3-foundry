@@ -45,7 +45,8 @@
       "SurprisedOn": "{actor} marcado como sorprendido (Defensa a la mitad; no actúa el 1er turno).",
       "SurprisedOff": "Se ha quitado el estado sorprendido a {actor}.",
       "DamageAlreadyApplied": "Este ataque ya ha aplicado el daño; no se puede convertir el crítico después.",
-      "RafagaProezaCost": "Ráfaga: la proeza se gasta por cada objetivo; hacen falta {cost} proezas y solo tienes {available}."
+      "RafagaProezaCost": "Ráfaga: la proeza se gasta por cada objetivo; hacen falta {cost} proezas y solo tienes {available}.",
+      "RafagaNoTargets": "Ráfaga: selecciona al menos un objetivo (target) antes de disparar."
     },
     "Errors": {
       "WeaponNotFound": "Arma no encontrada"
@@ -423,7 +424,9 @@
         "Darkness": "Oscuridad (+5 a la Defensa efectiva del objetivo)",
         "Knockout": "Noquear (requiere 1D de apuntar; cuerpo a cuerpo)",
         "Rafaga": "Ráfaga (dispara a todos los objetivos seleccionados: {count})",
-        "RafagaHint": "Ráfaga: cada objetivo realiza una tirada independiente. La proeza se gasta por cada objetivo y el Recuerdo cuando… solo se aplica a la primera tirada."
+        "RafagaHint": "Ráfaga: cada objetivo realiza una tirada independiente. La proeza se gasta por cada objetivo y el Recuerdo cuando… solo se aplica a la primera tirada.",
+        "NoteManualTarget": "<b>{weapon}</b> · {attack} · Sin objetivo seleccionado: indica la Defensa manual del objetivo (por defecto, la DC del sistema).",
+        "ManualDefense": "Defensa del objetivo (manual)"
       },
       "Damage": {
         "Title": "Daño de {weapon}",
@@ -435,7 +438,9 @@
         "ApuntarMelee": "Dados sacrificados al apuntar en el ataque (1D de daño cada uno; no explotan)",
         "ApuntarRanged": "Dados sacrificados al apuntar en el ataque (2D de daño cada uno; no explotan)",
         "Crit": "¡Crítico! (daño fijo ×2; ignora armadura)",
-        "KnockoutNote": "Noqueo: el daño fijo se reduce a la mitad (mínimo 1); no se aplican dados de apuntar. Después el objetivo debe superar una Resistencia Física con 2D o caerá inconsciente."
+        "KnockoutNote": "Noqueo: el daño fijo se reduce a la mitad (mínimo 1); no se aplican dados de apuntar. Después el objetivo debe superar una Resistencia Física con 2D o caerá inconsciente.",
+        "NoteManual": "<b>{weapon}</b> · Daño fijo: <b>{total}</b> (base {base} + {bonus}) · Sin objetivo seleccionado: el daño se calculará con la armadura manual indicada y no se aplicará automáticamente.",
+        "ManualArmor": "Armadura del objetivo (manual)"
       },
       "DarknessSkill": "Oscuridad ({delta} a la DC)",
       "HelpDice": "Dados prestados por ayuda (Ayudar): +1D cada uno",
@@ -448,7 +453,8 @@
       "RecuerdoAvailable": "disponible",
       "RecuerdoSpentShort": "usado esta sesión",
       "ResourcesNotePJ": "Proezas: {proezas}/{max} · Recuerdo cuando…: {recuerdo} · Poder: {poder}",
-      "ResourcesNotePNJ": "Poder: {poder}"
+      "ResourcesNotePNJ": "Poder: {poder}",
+      "RollDamage": "Tirar daño"
     },
     "Card": {
       "Titles": {
@@ -463,11 +469,12 @@
         "TargetValue": "Objetivo {value}",
         "Defense": "Defensa {value}",
         "Target": "Objetivo: {target}",
-        "EffectiveDC": "DC {eff} (DC {dc} / {label} {value})"
+        "EffectiveDC": "DC {eff} (DC {dc} / {label} {value})",
+        "NoTarget": "Sin objetivo"
       },
       "Actions": {
         "Damage": "Daño",
-        "DamageTitle": "Abrir el diálogo de daño de este ataque (objetivo, crítico y dados apuntados ya preparados)"
+        "DamageTitle": "Abrir el diálogo de daño de este ataque (objetivo, crítico y dados apuntados ya preparados; si no hay objetivo, el daño se muestra en el chat para aplicarlo manualmente)"
       },
       "Rows": {
         "Dice": "Dados",
@@ -571,7 +578,12 @@
         "TargetImmobilized": "Objetivo inmovilizado: Defensa a la mitad ({halved} en vez de {value}).",
         "TargetSurprised": "Objetivo sorprendido: Defensa a la mitad ({halved} en vez de {value}).",
         "RafagaProeza": "Ráfaga: se ha descontado 1 proeza por esta tirada (1 por objetivo; {count} en total).",
-        "RafagaRecuerdo": "Ráfaga: el Recuerdo cuando… solo se aplica a la primera tirada (esta)."
+        "RafagaRecuerdo": "Ráfaga: el Recuerdo cuando… solo se aplica a la primera tirada (esta).",
+        "AttackManualTarget": "Sin objetivo seleccionado: la tirada se compara con una Defensa manual de {defense}. El daño no se aplicará automáticamente a ningún actor.",
+        "DamageManualTarget": "Sin objetivo seleccionado: el daño no se ha aplicado automáticamente. Aplícalo manualmente al objetivo.",
+        "ManualArmor": "Se ha restado la armadura manual indicada ({armor}).",
+        "MagicManualDamage": "Sin objetivo seleccionado: el daño del poder se mostrará en el chat para aplicarlo manualmente.",
+        "PowerDamageManualBody": "Daño del poder «{power}»: {dano} puntos. Sin objetivo seleccionado: no se ha aplicado automáticamente; aplícalo manualmente."
       },
       "Buttons": {
         "ApplyPowerDamage": "Aplicar daño ({dano})",
@@ -585,7 +597,9 @@
         "RerollProeza": "Repetir con 1 proeza",
         "RerollProezaTitle": "Gastar 1 proeza para repetir los dados elegidos (no puede hacer crítico)",
         "TargetFort2D": "RF objetivo (2D)",
-        "TargetFort2DTitle": "Tirar la Resistencia Física del objetivo con 2D (noqueo)"
+        "TargetFort2DTitle": "Tirar la Resistencia Física del objetivo con 2D (noqueo)",
+        "RollPowerDamage": "Daño del poder ({dano})",
+        "RollPowerDamageTitle": "Mostrar el daño fijo del poder en el chat (sin objetivo seleccionado; se aplicará manualmente)"
       }
     },
     "Statuses": {
@@ -693,7 +707,16 @@
       "ImmobilizeSuccess": "{target} queda inmovilizado: Agilidad/2 y solo puede intentar Zafarse. Se puede desplazar 1 m por turno.",
       "ImmobilizeTitle": "Inmovilizar",
       "LluitaLabel": "Lucha (DES)",
-      "AgiHelpNotAlly": "El token seleccionado no es un aliado; elige otro o no selecciones ningún objetivo."
+      "AgiHelpNotAlly": "El token seleccionado no es un aliado; elige otro o no selecciones ningún objetivo.",
+      "ManualTargetNote": "Sin objetivo seleccionado: la tirada se compara con una DC manual y el resultado no se aplica automáticamente a ningún token.",
+      "ManualDC": "DC manual del oponente",
+      "GenericTarget": "el objetivo",
+      "ImmobilizeBodyManual": "{actor} intenta inmovilizar al objetivo (DC manual {dc}).",
+      "ImmobilizeSuccessManual": "Supera la DC manual: el objetivo queda inmovilizado (Agilidad/2 y solo puede intentar Zafarse; se puede desplazar 1 m por turno). Aplícalo manualmente.",
+      "ImmobilizeFailManual": "No consigue inmovilizar al objetivo.",
+      "FreeBodyManual": "{actor} intenta zafarse (DC manual {dc}).",
+      "FreeSuccessManual": "{actor} se zafa. No puede ser inmovilizado de nuevo por el mismo enemigo en este turno ni el siguiente (si procede, recuérdalo en el Combat Tracker).",
+      "FreeFailManual": "{actor} no consigue zafarse."
     },
     "Talentos": {
       "Category": "Categoría",
