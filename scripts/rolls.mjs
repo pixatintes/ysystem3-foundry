@@ -514,6 +514,20 @@ export function getTargetToken() {
   return Array.from(targets)[0] ?? null;
 }
 
+/**
+ * Busca el token objetivo: si se indica un token concreto (p. ej. el objetivo de un ataque
+ * anterior) se usa ese; si ya no existe, se recurre al objetivo seleccionado actualmente.
+ */
+function resolveTargetToken(preferredTokenId) {
+  if (preferredTokenId) {
+    const doc = game.scenes?.active?.tokens?.get?.(preferredTokenId);
+    if (doc?.actor) return doc;
+    const placeable = canvas?.tokens?.get?.(preferredTokenId);
+    if (placeable?.actor) return placeable;
+  }
+  return getTargetToken();
+}
+
 function targetDefense(targetActor) {
   const d = targetActor?.system?.derived;
   if (d) return Number(d.defensa) || 0;
@@ -619,6 +633,10 @@ export async function rollAttack(actor, index, opts = {}) {
   if (armorPen) notes.push(t("Card.Notes.PenProtNote", { pen: armorPen }));
   if (penExtra) notes.push(t("Card.Notes.PenExtraNote", { pen: penExtra }));
 
+  // En impactos y críticos, la tarjeta muestra un botón para aplicar el daño directamente
+  const hits = outcomeClass === "exito" || outcomeClass === "critico";
+  const chatDamage = hits ? { actorId: actor.id, weaponIndex: index, critico: outcome.isCrit, apuntar, targetId: target.id } : null;
+
   const cardData = {
     title: t("Card.Titles.Attack", { weapon: arma.nombre }),
     actorName: actor.name,
@@ -629,7 +647,8 @@ export async function rollAttack(actor, index, opts = {}) {
     outcomeClass,
     dcLabel: t("Card.Labels.Defense", { value: defense }),
     rows,
-    notes
+    notes,
+    chatDamage
   };
   const message = await sendCard(actor, cardData, roll, {
     type: "attack", actorId: actor.id, weaponIndex: index, weapon: arma.nombre,
@@ -658,10 +677,17 @@ function targetArmorActorText(targetActor) {
   return arm ? t("Card.Notes.AttackTargetArmor", { armor: arm }) : "";
 }
 
-export async function openDamageRoll(actor, index) {
+/**
+ * Abre el diálogo de daño de un arma.
+ * @param {Actor} actor
+ * @param {number} index                 Índice del arma en system.armas
+ * @param {{critico?: boolean, apuntar?: number, targetTokenId?: string}} [overrides]
+ *        Valores precargados (p. ej. desde el botón «Daño» de una tarjeta de ataque)
+ */
+export async function openDamageRoll(actor, index, overrides = {}) {
   const arma = actor.system.armas?.[index];
   if (!arma) return null;
-  const target = getTargetToken();
+  const target = resolveTargetToken(overrides.targetTokenId);
   if (!target) {
     ui.notifications.warn(t("Notifications.SelectTargetDamage"));
     return null;
@@ -670,23 +696,27 @@ export async function openDamageRoll(actor, index) {
   const maxProezas = maxProezasDano(arma);
   const apuntarMult = apuntarMultiplicador(arma);
   const lastApuntar = getLastAttackApuntar(actor, index);
+  const defaultApuntar = overrides.apuntar !== undefined
+    ? clamp(Math.max(0, Number(overrides.apuntar) || 0), 0, 5)
+    : lastApuntar;
+  const defaultCritico = !!overrides.critico;
   const armor = targetArmor(target.actor);
   const fields = [
     { type: "note", label: t("Dialog.Damage.Note", { weapon: arma.nombre, total: danoTotal, base: arma.dano_base, bonus: armaBonifLabel(arma.bonif), target: target.name, armor: armor ? t("Dialog.Damage.NoteArmor", { armor }) : "" }) },
-    ...(lastApuntar > 0 ? [{ type: "note", label: t("Dialog.Damage.LastApuntar", { dice: lastApuntar, bonus: lastApuntar * apuntarMult }) }] : []),
+    ...(defaultApuntar > 0 ? [{ type: "note", label: t("Dialog.Damage.LastApuntar", { dice: defaultApuntar, bonus: defaultApuntar * apuntarMult }) }] : []),
     { type: "number", name: "proezasDano", label: t(maxProezas === 3 ? "Dialog.Damage.ProezasFirearm" : "Dialog.Damage.Proezas", { max: maxProezas }), value: 0, min: 0, max: maxProezas },
-    { type: "number", name: "apuntar", label: t(apuntarMult === 2 ? "Dialog.Damage.ApuntarRanged" : "Dialog.Damage.ApuntarMelee"), value: lastApuntar, min: 0, max: 5 },
-    { type: "checkbox", name: "critico", label: t("Dialog.Damage.Crit"), value: false }
+    { type: "number", name: "apuntar", label: t(apuntarMult === 2 ? "Dialog.Damage.ApuntarRanged" : "Dialog.Damage.ApuntarMelee"), value: defaultApuntar, min: 0, max: 5 },
+    { type: "checkbox", name: "critico", label: t("Dialog.Damage.Crit"), value: defaultCritico }
   ];
   const opts = await openRollDialog({ title: t("Dialog.Damage.Title", { weapon: arma.nombre }), fields, okLabel: t("Dialog.ApplyDamage") });
   if (!opts) return null;
-  return rollDamage(actor, index, opts);
+  return rollDamage(actor, index, { ...opts, targetTokenId: overrides.targetTokenId });
 }
 
 export async function rollDamage(actor, index, opts = {}) {
   const arma = actor.system.armas?.[index];
   if (!arma) throw new Error(t("Errors.WeaponNotFound"));
-  const target = getTargetToken();
+  const target = resolveTargetToken(opts.targetTokenId);
   if (!target) { ui.notifications.warn(t("Notifications.SelectTargetDamage")); return null; }
   const targetActor = target.actor;
 
@@ -731,14 +761,21 @@ export async function rollDamage(actor, index, opts = {}) {
   notes.push(t(critico ? "Card.Notes.CritDamage" : "Card.Notes.ArmorReduces"));
 
   let saludText = "";
+  let applied = false;
   const hasSalud = targetActor?.system?.salud && typeof targetActor.system.salud.value === "number";
   if (hasSalud) {
     const before = Number(targetActor.system.salud.value) || 0;
     const after = Math.max(0, before - total);
-    await targetActor.update({ "system.salud.value": after });
-    saludText = `${before} → ${after}`;
-    rows.push({ label: t("Card.Rows.TargetHealth", { target: target.name }), value: saludText });
-    if (after === 0) notes.push(t("Card.Notes.TargetDown", { target: target.name }));
+    try {
+      await targetActor.update({ "system.salud.value": after });
+      applied = true;
+      saludText = `${before} → ${after}`;
+      rows.push({ label: t("Card.Rows.TargetHealth", { target: target.name }), value: saludText });
+      if (after === 0) notes.push(t("Card.Notes.TargetDown", { target: target.name }));
+    } catch (err) {
+      console.warn("Ysystem3 | No se pudo aplicar el daño al objetivo", err);
+      notes.push(t("Card.Notes.NoPermissionTarget", { target: target.name }));
+    }
   } else {
     notes.push(t("Card.Notes.NoHealthTarget", { target: target.name }));
   }
@@ -749,12 +786,50 @@ export async function rollDamage(actor, index, opts = {}) {
     img: actor.img,
     total,
     dice: null,
-    outcome: t("Outcomes.dano"),
+    outcome: t(applied ? "Outcomes.dano" : "Outcomes.danoPendiente"),
     outcomeClass: "dano",
     dcLabel: t("Card.Labels.Target", { target: target.name }),
     rows,
     notes
   };
-  const message = await sendCard(actor, cardData, null, { type: "damage", weapon: arma.nombre, target: target.name, total, saludText });
-  return { total, fixed, proezasTotal, apuntarTotal, armor, saludText, message };
+  const message = await sendCard(actor, cardData, null, { type: "damage", weapon: arma.nombre, target: target.name, total, saludText, applied });
+  return { total, fixed, proezasTotal, apuntarTotal, armor, saludText, applied, message };
+}
+
+/**
+ * Abre el diálogo de daño desde el botón «Daño» de una tarjeta de ataque que ha impactado.
+ * Usa el actor, el arma, el objetivo, el crítico y los dados apuntados de ese ataque.
+ */
+export async function openDamageRollFromChat(data = {}) {
+  const actor = game.actors?.get(data.actorId);
+  if (!actor) { ui.notifications.warn(t("Notifications.ActorNotFound")); return null; }
+  const index = Number(data.weaponIndex);
+  if (!actor.system.armas?.[index]) { ui.notifications.warn(t("Errors.WeaponNotFound")); return null; }
+  if (!actor.isOwner && !game.user.isGM) { ui.notifications.warn(t("Notifications.NotOwner")); return null; }
+  return openDamageRoll(actor, index, {
+    critico: String(data.critico) === "1" || data.critico === true,
+    apuntar: Number(data.apuntar) || 0,
+    targetTokenId: data.targetId || null
+  });
+}
+
+let chatListenersBound = false;
+
+/** Escucha (una sola vez) los clics en los botones «Daño» de las tarjetas de ataque. */
+export function registerChatListeners() {
+  if (chatListenersBound) return;
+  chatListenersBound = true;
+  document.addEventListener("click", (event) => {
+    const btn = event.target?.closest?.(".ys-chat-damage-btn");
+    if (!btn) return;
+    event.preventDefault();
+    event.stopPropagation();
+    openDamageRollFromChat({
+      actorId: btn.dataset.actorId,
+      weaponIndex: btn.dataset.weaponIndex,
+      critico: btn.dataset.critico,
+      apuntar: btn.dataset.apuntar,
+      targetId: btn.dataset.targetId
+    });
+  });
 }

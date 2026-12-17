@@ -1,70 +1,90 @@
-# Ysystem3 para Foundry VTT
+# Ysystem3 per a Foundry VTT
 
-Sistema **directo** (no Sandbox) para Foundry VTT **v13** (probado en 13.351).
-- **id**: `ysystem3` · **versión**: `1.0.0` · `compatibility: minimum 13, verified 13.351`
-- **Idiomas completos**: Català (por defecto) y Español.
+Sistema **no oficial** (fet per fans) per jugar a **Ysystem3** (3a edició, Walhalla Ediciones) a **Foundry VTT v13** (provat a la 13.351). Inclou fitxa completa de PJ i PNJ, resolució de tirades, combat amb iniciativa, màgia i interfície completa en **català** i **espanyol**.
 
-## Instalación
+- **id**: `ysystem3` · **versió**: `1.0.0` · `compatibility: minimum 13, verified 13.351`
 
-1. Copia la carpeta del sistema en `Data/systems/ysystem3/` (o instálalo desde Foundry con el manifest si hay release).
-2. Reinicia Foundry / recarga la página de Setup y crea un mundo nuevo con el sistema **Ysystem3**.
-3. Crea actores de tipo **Personatge Jugador / Personaje Jugador** (`pj`) o **PNJ** (`pnj`).
+## Instal·lació (estàndard de Foundry)
+
+1. Obre Foundry VTT i ves a **Setup → Game Systems → Install System**.
+2. Enganxa l'URL del manifest:
+   ```
+   https://github.com/pixatintes/ysystem3-foundry/releases/latest/download/system.json
+   ```
+3. Prem **Install** i espera que acabi la instal·lació.
+4. Crea un món nou i tria el sistema **Ysystem3**.
+5. Crea actors de tipus **Personatge Jugador** (`pj`) o **PNJ** (`pnj`).
+
+Per actualitzar el sistema més endavant, Foundry ho comprovarà automàticament amb el manifest (o des de *Install System* es pot reinstal·lar).
 
 ## Idioma
 
-Toda la interfaz del sistema (ficha, diálogos de tirada, tarjetas de chat, etiquetas de tipo de Actor, avisos y ajustes del sistema) está traducida y se puede cambiar en caliente:
+Tota la interfície del sistema (fitxa, diàlegs de tirada, targetes de xat, avisos, tipus d'actor i ajustos del sistema) està traduïda:
 
-- **Configurar ajustes → Ysystem3 → Idioma del sistema**: `Català` (por defecto) o `Español`.
-- El cambio se aplica al instante (las hojas abiertas se vuelven a renderizar) y se guarda como ajuste de mundo.
-- Los diccionarios están en `lang/ca.json` y `lang/es.json` (misma estructura de claves bajo `YSYSTEM3`).
+- **Català** (per defecte) i **Español**.
+- Es canvia en calent a **Configurar ajustos → Ysystem3 → Idioma del sistema**. Les fitxes obertes, els títols i els diàlegs s'actualitzen a l'instant i el canvi es desa al món.
+- Diccionaris: `lang/ca.json` i `lang/es.json` (mateixa estructura de claus sota `YSYSTEM3`).
 
-## Qué incluye
+## Què inclou
 
-### Ficha de PJ (`templates/actor-pj.hbs`)
-- Cabecera: retrato (clic para cambiar), nombre, profesión/perfil (+3), motivación, lugar de nacimiento, edad, defectos grave y leve, cita, Salud actual/máx., Estabilidad actual/máx. y chapas de penalización (Salud −XD, Protección −XD).
-- Pestaña **Principal**: atributos (CAR, DES, FUE, INT, PER), valores pasivos derivados (Agilidad, Aplomo, Perspicacia, Iniciativa, Res. Física, Res. Mental, Defensa, Armadura), recursos de sesión (Proezas con máximo, casillas Recuerdo cuando… y Punto de guion, botón *Ajustar máximos*), las **24 habilidades** (cada una con botón de tirada, dados 0–6 y bonificador del atributo) y botones de Resistencia Física/Mental + textos de descripción física y situación familiar.
-- Pestaña **Combate**: botón *Tirar Iniciativa* (1D6 + DES + INT, actualiza el Combatiente), resumen de protección, tabla de **Armas** (añadir/quitar; ataque Lucha/Puntería, daño base, bonificador, daño total calculado, botones **Atacar** y **Daño**) y tabla de **Protecciones** (armadura/escudo, nivel, efecto calculado).
-- Pestaña **Magia**: dados de Magia/Psionica, botón *Lanzar poder*, Puntos de Poder (máx. calculado = 3 × Magia + Perspicacia), Experiencia y lista editable de **Poderes y hechizos**.
-- Pestaña **Equipo**: equipo y pertenencias, talentos, trasfondo/historial.
+### Fitxa de Personatge Jugador (PJ)
+- **Capçalera**: retrat (clic per canviar-lo), nom, professió/perfil (+3), motivació, lloc de naixement, edat, defectes greu i lleu, cita, Salut actual/màxima i Estabilitat actual/màxima (amb **fletxetes ▲▼** per pujar i baixar el valor actual, dins dels límits 0 i màxim) i indicadors de penalització (Salut −XD, Protecció −XD).
+- **Pestanya Principal**: atributs (CAR, DES, FUE, INT, PER), valors passius calculats (Agilitat, Aplom, Perspicàcia, Iniciativa, Res. Física, Res. Mental, Defensa, Armadura), recursos de sessió (Proeses amb màxim calculat, caselles *Record quan…* i *Punt de guió*, botó *Ajustar màxims*), les **24 habilitats** (botó per tirar, daus 0–6 i bonificació de l'atribut), botons de Resistència Física/Mental i textos de descripció física i situació familiar.
+- **Pestanya Combat**: botó *Tirar Iniciativa* (1D6 + DES + INT), resum de protecció, taula d'**Armes** (afegir/eliminar; atac Lluita/Punteria, dany base, bonificador, dany total calculat, botons **Atacar** i **Dany**) i taula de **Proteccions** (armadura/escut, nivell, efecte calculat).
+- **Pestanya Màgia**: daus de Màgia/Psíònica, botó *Llançar poder*, Punts de Poder (màxim = 3 × Màgia + Perspicàcia), Experiència i llista editable de **Poders i encanteris**.
+- **Pestanya Equip**: equip i pertinences, talents i rerefons/historial.
 
-### Ficha de PNJ (`templates/actor-pnj.hbs`)
-Atributos, valores derivados, Salud actual/máx., las 4 habilidades de PNJ (Atletismo, Fuerza bruta, Lucha, Puntería) con tirada, botones de Iniciativa y Resistencia Física, tabla de armas (Atacar/Daño), protecciones y notas.
+### Fitxa de PNJ
+Atributs, valors derivats, Salut actual/màxima (amb fletxetes ▲▼), les 4 habilitats de PNJ (Atletisme, Força bruta, Lluita, Punteria), botons d'Iniciativa i Resistència Física, taula d'armes (Atacar/Dany), proteccions i notes.
 
-### Resolución de tiradas (`scripts/rolls.mjs`)
-- **Tirada de habilidad**: diálogo con Dificultad (DC, se recuerda en el ajuste `dc` del sistema), ¿es de profesión? (+3), ayudantes (×2, máx. +10), proeza (+1D; no anula críticos), Recuerdo cuando… (+2D; si se marcan ambos se aplica Recuerdo), penalización extra en dados y otros modificadores (± resultado).
-  - Dados = habilidad + extra − penalización Salud (−1D si Salud <11, −2D <7, −3D <4) − penalización protección (solo DES y FUE) − extra; límite 0–5D.
-  - Total = suma de dados + bonificador del atributo + profesión + ayuda + otros.
-  - Resultado: **PIFIA** (todos 1) > **¡CRÍTICO!** (2+ seises) > **ÉXITO/FALLO** según DC.
-- **Resistencia Física / Mental**: 3D (−penalización Salud en la Física; +2D con Recuerdo; sin proezas para añadir dados) contra Res. Física (12 − FUE) / Res. Mental (12 − CAR) → SUPERA / FALLA.
-- **Magia/Psionica**: dados de Magia + bonificador del atributo del poder (+ proeza/Recuerdo/penalizaciones) contra la DC del poder; la tarjeta recuerda el coste de Poder (2/4/6).
-- **Iniciativa**: botón en la ficha (1D6 + DES + INT; aviso si sale 6) y **Combat Tracker**: `Combat#rollInitiative` está parcheado para tirar 1D6 + DES + INT por combatiente.
-- **Ataque** (requiere objetivo seleccionado, *target*): Lucha (DES, con penalización por protección) o Puntería (PER) vs **Defensa** del objetivo (Agilidad + escudo); mismo crítico/pifia; texto IMPACTO/FALLO/CRÍTICO/PIFIA. Incluye la opción **Apuntar**: los dados sacrificados salen de la propia tirada de ataque (nunca más de los disponibles) y, si impacta, suman +1D de daño cada uno (+2D en ataques a distancia, dados que no explotan). El ataque guarda cuántos dados se apuntaron.
-- **Daño** (requiere objetivo): daño fijo (base + bonificador de atributo) ×2 si crítico e ignorando armadura; + 1D6 explosivos por proeza gastada en daño (máx. 2; máx. 3 con armas de fuego — Puntería y daño base ≥ 7); + 1D6 de daño por dado apuntado en el ataque (×2 en ataques a distancia, no explotan; el diálogo de daño precarga los dados apuntados en el último ataque con esa arma); − reducción de armadura del objetivo; se resta automáticamente de la **Salud** del objetivo.
-- **Edición cómoda**: los campos numéricos de la hoja y de los diálogos seleccionan su contenido al enfocar/clicar, de modo que escribir sustituye el valor (evita que al teclear «4» sobre un «0» quede «40»).
-- Tarjetas de chat propias (`templates/chat-card.hbs`) con dados, total, resultado, desglose y notas; integración con Dice So Nice si está activo.
-- API para macros: `game.ysystem3.rollSkill(actor, clave, opciones)`, `rollResistance(actor, "fisica"|"mental", opciones)`, `rollMagic`, `rollAttack(actor, índiceArma, opciones)`, `rollDamage(actor, índiceArma, opciones)`, `rollInitiativeRoll(actor)`, `t(clave, datos)`, `getLanguage()`, etc.
+### Tirades
+- **Habilitat**: diàleg amb Dificultat (DC, es recorda a l'ajust del sistema), és de professió? (+3), ajudants (×2, màx. +10), proesa (+1D; no anul·la crítics), Record quan… (+2D; si es marquen tots dos s'aplica Record), penalització extra i altres modificadors.
+  - Daus = habilitat + extra − penalització per Salut (−1D si Salut < 11, −2D < 7, −3D < 4) − penalització per protecció (només DES i FUE) − extra; límit 0–5D.
+  - Total = suma dels daus + bonificació de l'atribut + professió + ajuda + altres.
+  - Resultat: **PÍFIA** (tots 1) > **¡CRÍTIC!** (2+ sisos) > **ÈXIT/FALL** segons la DC.
+- **Resistència Física / Mental**: 3D (−penalització per Salut a la Física; +2D amb Record; les proeses no afegeixen daus) contra Res. Física (12 − FUE) / Res. Mental (12 − CAR) → **SUPERA / FALLA**.
+- **Màgia/Psíònica**: daus de Màgia + bonificació de l'atribut del poder (+ proesa/Record/penalitzacions) contra la DC del poder; la targeta recorda el cost de Punts de Poder (2/4/6).
+- **Iniciativa**: botó a la fitxa (1D6 + DES + INT; avís si surt 6) i **Combat Tracker** adaptat per tirar 1D6 + DES + INT per combatent.
 
-### Datos (`scripts/data-models.mjs`)
-Un único `TypeDataModel` (`YsystemActorData`) para `pj` y `pnj` con atributos, 24 habilidades, magia, salud, estabilidad, proezas, poder, experiencia, casillas de sesión, textos, armas, protecciones y poderes. Valores derivados en `system.derived` (agi, aplomo, perspicacia, iniciativa, resFisica, resMental, penSalud, penProteccion, reduccionArmadura, bonusEscudo, defensa, proezasMax, poderMax, danoArmas...).
+### Combat
+- **Atacar** (requereix un objectiu seleccionat, *target*): Lluita (DES, amb penalització per protecció) o Punteria (PER) contra la **Defensa** de l'objectiu (Agilitat + escut); crítics i pífies; text IMPACTE/FALL/CRÍTIC/PÍFIA.
+- **Apuntar**: els daus sacrificats surten de la mateixa tirada d'atac (mai més dels disponibles) i, si impacta, sumen +1D de dany cadascun (+2D en atacs a distància, daus que no exploten). L'atac desa quants daus s'han apuntat.
+- **Botó «Dany» a la targeta d'atac**: quan l'atac **impacta o és crític**, la targeta de xat mostra un botó **Dany** que obre el diàleg de dany ja preparat amb l'objectiu, el crític i els daus apuntats d'aquell atac.
+- **Dany** (requereix objectiu): dany fix (base + bonificador d'atribut) ×2 si és crític i ignorant l'armadura; + 1D6 explosius per proesa gastada en dany (màx. 2; màx. 3 amb armes de foc — Punteria i dany base ≥ 7); + 1D6 de dany per dau apuntat a l'atac (×2 a distància, no exploten; el diàleg els precarrega); − reducció d'armadura de l'objectiu; es resta automàticament de la **Salut** de l'objectiu.
+- **Edició còmoda**: els camps numèrics seleccionen el contingut en enfocar-los (escriure substitueix el valor).
 
-### Internacionalización (`scripts/i18n.mjs`, `lang/ca.json`, `lang/es.json`)
-- Carga los diccionarios y los fusiona en `game.i18n.translations.YSYSTEM3` para que también funcionen las etiquetas nativas de Foundry (tipos de Actor, ajustes, nombre de la hoja).
-- Helper de plantilla `{{ysT "Clave" param=valor}}` y función `t(clave, datos)` en JS.
-- Validación de claves: `node tools/check-i18n.mjs` (en el repositorio de desarrollo).
+### Targetes de xat i API
+- Targetes pròpies (`templates/chat-card.hbs`) amb daus, total, resultat, desglossament i notes; integració amb Dice So Nice si és actiu.
+- API per a macros: `game.ysystem3.rollSkill(actor, clau, opcions)`, `rollResistance(actor, "fisica"|"mental", opcions)`, `rollMagic`, `rollAttack(actor, índexArma, opcions)`, `rollDamage(actor, índexArma, opcions)`, `openDamageRoll`, `rollInitiativeRoll(actor)`, `t(clau, dades)`, `getLanguage()`, etc.
 
-## Pruebas realizadas (Foundry 13.351 headless + navegador integrado)
-- Carga del sistema, creación de actores PJ/PNJ, valores derivados correctos.
-- Render de ambas hojas sin errores; cambio de pestañas; guardado automático de campos (`submitOnChange`); edición de textos, números (el valor se sustituye al teclear), checkboxes, textareas, selectores y filas de armas/protecciones/poderes (añadir, editar y eliminar).
-- Tiradas de habilidad (normal, profesión+ayuda+proeza+bonus, Recuerdo, salud baja con 0 dados), resistencias, magia e iniciativa.
-- Combate completo desde la UI: seleccionar objetivo, Atacar (diálogo → tarjeta IMPACTO/CRÍTICO/FALLO; apuntar), Daño (aplicado a la Salud del objetivo; crítico ×2 ignora armadura; proezas y apuntar; límite de proezas).
-- Iniciativa en Combat Tracker (override de `Combat#rollInitiative`).
-- Idiomas: interfaz completa en catalán y español; cambio en caliente desde los ajustes (hojas abiertas, títulos, etiquetas de tipo, diálogos y tarjetas); persistencia tras recargar.
+## Estructura del projecte
 
-## Limitaciones / ideas futuras
-- No hay compendios ni objetos Item (armas/protecciones/poderes son filas dentro del actor).
-- Los talentos y poderes son texto/estructura informativa (sin automatizar sus efectos).
-- No se automatizan: tiradas de pánico del DJ, tablas de sucesos de persecuciones, aprendizaje/experiencia, NM.
+```
+system.json            Manifest del sistema (id, versió, compatibilitat, manifest, download…)
+lang/ca.json           Diccionari català
+lang/es.json           Diccionari espanyol
+scripts/ysystem3.mjs   Punt d'entrada (init, ajustos, helpers, API)
+scripts/i18n.mjs       Càrrega i aplicació d'idiomes
+scripts/config.mjs     Constants, habilitats, opcions i càlculs
+scripts/data-models.mjs Model de dades del Actor i valors derivats
+scripts/actor-sheet.mjs Fitxa ApplicationV2 (PJ i PNJ) i accions
+scripts/rolls.mjs      Diàlegs, tirades, combat, iniciativa i targetes
+templates/             Plantilles Handlebars (fitxes i targeta de xat)
+styles/ysystem3.css    Estils de la fitxa, diàlegs i targetes
+```
 
-## Licencia y aviso legal
-- El **código** de este sistema se publica bajo licencia **MIT** (ver `LICENSE`).
-- **Ysystem3** y sus reglas, textos y marcas son propiedad de **Walhalla Ediciones**. Este sistema es un proyecto no oficial de fans para Foundry VTT, sin afiliación ni respaldo de Walhalla Ediciones, y no incluye ni reproduce el texto del manual.
+## Proves realitzades (Foundry 13.351)
+- Càrrega del sistema, creació d'actors PJ/PNJ i valors derivats.
+- Render de les dues fitxes; pestanyes; desat automàtic de camps; edició de textos, nombres, caselles, àrees de text, selectors i files d'armes/proteccions/poders.
+- Fletxetes de Salut i Estabilitat (pujar, baixar, topalls a 0 i al màxim) en PJ i PNJ.
+- Tirades d'habilitat, resistències, màgia i iniciativa; combat complet amb apuntar, crítics, armadura i proeses; botó «Dany» a les targetes d'atac que impacten (precàrrega de crític i apuntar, aplicació a la Salut de l'objectiu); les targetes de fallada no mostren el botó.
+- Interfície completa en català i espanyol, canvi d'idioma en calent i persistència.
+
+## Limitacions
+- No hi ha compendis ni objectes Item (armes, proteccions i poders són files dins de l'actor).
+- Els talents i poders són text/estructura informativa (sense automatitzar-ne els efectes).
+- No s'automatitzen: tirades de pànic del DJ, taules de successos de persecucions, aprenentatge/experiència ni NM.
+
+## Llicència i avís legal
+- El **codi** d'aquest sistema es publica sota llicència **MIT** (veure `LICENSE`).
+- **Ysystem3** i les seves regles, textos i marques són propietat de **Walhalla Ediciones**. Aquest sistema és un projecte no oficial de fans per a Foundry VTT, sense afiliació ni suport de Walhalla Ediciones, i no inclou ni reprodueix el text del manual.

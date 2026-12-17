@@ -19,7 +19,9 @@
       "LanguageChanged": "Ysystem3: idioma canviat a {language}.",
       "MaxAdjusted": "Màxims ajustats: Salut {salud}, Estabilitat {estabilidad}.",
       "SelectTargetAttack": "Ysystem3: selecciona un objectiu (target) abans d'atacar.",
-      "SelectTargetDamage": "Ysystem3: selecciona un objectiu (target) abans d'aplicar dany."
+      "SelectTargetDamage": "Ysystem3: selecciona un objectiu (target) abans d'aplicar dany.",
+      "ActorNotFound": "Ysystem3: no es troba l'actor d'aquest atac.",
+      "NotOwner": "Ysystem3: no tens permís sobre aquest personatge."
     },
     "Errors": {
       "WeaponNotFound": "Arma no trobada"
@@ -105,6 +107,7 @@
       "supera": "SUPERA",
       "fallaRes": "FALLA",
       "dano": "DANY APLICAT",
+      "danoPendiente": "DANY (SENSE APLICAR)",
       "seis": "¡6!"
     },
     "Sheet": {
@@ -128,6 +131,8 @@
       "Stability": "Estabilitat",
       "StabilityCurrentTitle": "Estabilitat actual",
       "StabilityMaxTitle": "Estabilitat màxima (Aplom + 5 + 1D, o Aplom + 11)",
+      "StepperUp": "Augmentar {label}",
+      "StepperDown": "Disminuir {label}",
       "HealthPenaltyBadge": "Salut −{pen}D",
       "HealthPenaltyTitle": "Penalització en daus a tirades d'habilitat i Resistència Física per pèrdua de Salut (<11: −1D; <7: −2D; <4: −3D)",
       "ProtectionPenaltyBadge": "Protecció −{pen}D",
@@ -326,6 +331,10 @@
         "Defense": "Defensa {value}",
         "Target": "Objectiu: {target}"
       },
+      "Actions": {
+        "Damage": "Dany",
+        "DamageTitle": "Obrir el diàleg de dany d'aquest atac (objectiu, crític i daus apuntats ja preparats)"
+      },
       "Rows": {
         "Dice": "Daus",
         "Attribute": "Atribut {attr}",
@@ -380,6 +389,7 @@
         "CritDamage": "Cop crític: el dany fix es duplica i s'ignora l'armadura.",
         "ArmorReduces": "El dany es redueix per l'armadura de l'objectiu.",
         "NoHealthTarget": "{target} no té l'atribut Salut de Ysystem3: aplica el dany manualment.",
+        "NoPermissionTarget": "No tens permís per modificar la Salut de {target}: aplica el dany manualment.",
         "TargetDown": "{target} queda sense Salut: mor (o cau fora de combat)."
       }
     }

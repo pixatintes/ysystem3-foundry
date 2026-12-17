@@ -32,7 +32,8 @@ export class YsystemActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) 
       removeProteccion: YsystemActorSheet.onRemoveProteccion,
       addPoder: YsystemActorSheet.onAddPoder,
       removePoder: YsystemActorSheet.onRemovePoder,
-      recalcMax: YsystemActorSheet.onRecalcMax
+      recalcMax: YsystemActorSheet.onRecalcMax,
+      adjustVital: YsystemActorSheet.onAdjustVital
     }
   };
 
@@ -277,6 +278,23 @@ export class YsystemActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) 
     poderes.splice(index, 1);
     await this.actor.update({ "system.poderes": poderes });
     this.render();
+  }
+
+  /** Flechas para subir/bajar Salud y Estabilidad actuales (0 … máximo) */
+  static async onAdjustVital(event, target) {
+    event.preventDefault();
+    const path = target.dataset.path;
+    const delta = Number(target.dataset.delta) || 0;
+    if (!path || !delta) return;
+    const getValue = (p) => Number(foundry.utils.getProperty(this.actor.system, String(p).replace(/^system\./, ""))) || 0;
+    let next = getValue(path) + delta;
+    next = Math.max(0, next);
+    const maxPath = target.dataset.maxPath;
+    if (maxPath) {
+      const max = getValue(maxPath);
+      if (max > 0) next = Math.min(max, next);
+    }
+    await this.actor.update({ [path]: next });
   }
 
   static async onRecalcMax(event) {

@@ -116,7 +116,7 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  min-width: 186px;
+  min-width: 200px;
 }
 .ys-vital {
   display: flex;
@@ -129,6 +129,16 @@
 .ys-vital-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ys-gold-soft); }
 .ys-vital-inputs { display: flex; align-items: center; gap: 4px; }
 .ys-vital-inputs input { width: 58px; font-size: 16px; font-weight: 700; padding: 1px 3px; }
+.ys-stepper { display: inline-flex; flex-direction: column; gap: 1px; flex: 0 0 auto; }
+.ys-sheet .ys-step-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 13px; min-height: 0; padding: 0; margin: 0;
+  border: 1px solid var(--ys-border-soft); border-radius: 3px;
+  background: #2a261f; color: var(--ys-gold-soft);
+  font-size: 7px; line-height: 1; cursor: pointer;
+}
+.ys-sheet .ys-step-btn:hover { border-color: var(--ys-gold); background: #3a3226; color: #fff; }
+.ys-sheet .ys-step-btn:active { background: var(--ys-gold); color: #1a160c; }
 .ys-vital-sep { color: var(--ys-muted); }
 .ys-vital-salud .ys-vital-inputs input { border-color: #7a3a3a; }
 .ys-vital-estabilidad .ys-vital-inputs input { border-color: #3f5e7a; }
@@ -544,3 +554,13 @@
 .ys-chat-card .ys-row b { color: #ece4d2; text-align: right; }
 .ys-chat-card .ys-chat-notes { margin: 0; padding: 5px 10px 8px 24px; border-top: 1px solid rgba(255, 255, 255, 0.07); font-size: 11px; color: #b9af9c; }
 .ys-chat-card .ys-chat-notes li { margin: 1px 0; }
+.ys-chat-card .ys-chat-actions { display: flex; justify-content: center; padding: 6px 10px 9px; border-top: 1px solid rgba(255, 255, 255, 0.07); }
+.ys-chat-card .ys-chat-damage-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; padding: 5px 10px; margin: 0;
+  border: 1px solid #b5533c; border-radius: 5px;
+  background: linear-gradient(180deg, #6a2f22, #47201a);
+  color: #ffe3d2; font-size: 13px; font-weight: 700; cursor: pointer;
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+.ys-chat-card .ys-chat-damage-btn:hover { border-color: #ff9d78; color: #fff; box-shadow: 0 0 8px rgba(224, 138, 90, 0.35); }

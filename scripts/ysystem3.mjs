@@ -85,6 +85,9 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("ready", () => {
+  // Botones de las tarjetas de ataque («Daño»)
+  rolls.registerChatListeners();
+
   // API pública para macros y pruebas: game.ysystem3.*
   game.ysystem3 = {
     openSkillRoll: rolls.openSkillRoll,
@@ -97,6 +100,7 @@ Hooks.once("ready", () => {
     rollAttack: rolls.rollAttack,
     openDamageRoll: rolls.openDamageRoll,
     rollDamage: rolls.rollDamage,
+    openDamageRollFromChat: rolls.openDamageRollFromChat,
     rollInitiativeRoll: rolls.rollInitiativeRoll,
     getDC: rolls.getDC,
     saveDC: rolls.saveDC,

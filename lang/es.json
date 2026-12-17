@@ -19,7 +19,9 @@
       "LanguageChanged": "Ysystem3: idioma cambiado a {language}.",
       "MaxAdjusted": "Máximos ajustados: Salud {salud}, Estabilidad {estabilidad}.",
       "SelectTargetAttack": "Ysystem3: selecciona un objetivo (target) antes de atacar.",
-      "SelectTargetDamage": "Ysystem3: selecciona un objetivo (target) antes de aplicar daño."
+      "SelectTargetDamage": "Ysystem3: selecciona un objetivo (target) antes de aplicar daño.",
+      "ActorNotFound": "Ysystem3: no se encuentra el actor de este ataque.",
+      "NotOwner": "Ysystem3: no tienes permiso sobre este personaje."
     },
     "Errors": {
       "WeaponNotFound": "Arma no encontrada"
@@ -105,6 +107,7 @@
       "supera": "SUPERA",
       "fallaRes": "FALLA",
       "dano": "DAÑO APLICADO",
+      "danoPendiente": "DAÑO (SIN APLICAR)",
       "seis": "¡6!"
     },
     "Sheet": {
@@ -128,6 +131,8 @@
       "Stability": "Estabilidad",
       "StabilityCurrentTitle": "Estabilidad actual",
       "StabilityMaxTitle": "Estabilidad máxima (Aplomo + 5 + 1D, o Aplomo + 11)",
+      "StepperUp": "Aumentar {label}",
+      "StepperDown": "Disminuir {label}",
       "HealthPenaltyBadge": "Salud −{pen}D",
       "HealthPenaltyTitle": "Penalización en dados a tiradas de habilidad y Resistencia Física por pérdida de Salud (<11: −1D; <7: −2D; <4: −3D)",
       "ProtectionPenaltyBadge": "Protección −{pen}D",
@@ -326,6 +331,10 @@
         "Defense": "Defensa {value}",
         "Target": "Objetivo: {target}"
       },
+      "Actions": {
+        "Damage": "Daño",
+        "DamageTitle": "Abrir el diálogo de daño de este ataque (objetivo, crítico y dados apuntados ya preparados)"
+      },
       "Rows": {
         "Dice": "Dados",
         "Attribute": "Atributo {attr}",
@@ -380,6 +389,7 @@
         "CritDamage": "Golpe crítico: el daño fijo se duplica y se ignora la armadura.",
         "ArmorReduces": "El daño se reduce por la armadura del objetivo.",
         "NoHealthTarget": "{target} no tiene el atributo Salud de Ysystem3: aplica el daño manualmente.",
+        "NoPermissionTarget": "No tienes permiso para modificar la Salud de {target}: aplica el daño manualmente.",
         "TargetDown": "{target} queda sin Salud: muere (o cae fuera de combate)."
       }
     }

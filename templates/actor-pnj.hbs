@@ -16,6 +16,10 @@
         <span class="ys-vital-label">{{ysT "Sheet.Health"}}</span>
         <div class="ys-vital-inputs">
           <input type="number" name="system.salud.value" value="{{system.salud.value}}" title="{{ysT 'Sheet.HealthCurrentTitle'}}"/>
+          <span class="ys-stepper">
+            <button type="button" class="ys-step-btn" data-action="adjustVital" data-path="system.salud.value" data-max-path="system.salud.max" data-delta="1" title="{{ysT 'Sheet.StepperUp' label=(ysT 'Sheet.Health')}}" aria-label="{{ysT 'Sheet.StepperUp' label=(ysT 'Sheet.Health')}}"><i class="fa-solid fa-chevron-up"></i></button>
+            <button type="button" class="ys-step-btn" data-action="adjustVital" data-path="system.salud.value" data-max-path="system.salud.max" data-delta="-1" title="{{ysT 'Sheet.StepperDown' label=(ysT 'Sheet.Health')}}" aria-label="{{ysT 'Sheet.StepperDown' label=(ysT 'Sheet.Health')}}"><i class="fa-solid fa-chevron-down"></i></button>
+          </span>
           <span class="ys-vital-sep">/</span>
           <input type="number" name="system.salud.max" value="{{system.salud.max}}" title="{{ysT 'Sheet.PNJ.HealthMaxTitle'}}"/>
         </div>
