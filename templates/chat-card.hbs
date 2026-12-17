@@ -1,0 +1,35 @@
+<div class="ys-chat-card ys-chat-{{outcomeClass}}">
+  <header class="ys-chat-header">
+    <img class="ys-chat-actor-img" src="{{img}}" alt="{{actorName}}"/>
+    <div class="ys-chat-headtext">
+      <h3 class="ys-chat-title">{{title}}</h3>
+      <span class="ys-chat-actor">{{actorName}}</span>
+    </div>
+  </header>
+
+  {{#if dice}}
+  <div class="ys-chat-dice">
+    {{#each dice}}
+    <span class="ys-die{{#if six}} ys-die-six{{/if}}{{#if one}} ys-die-one{{/if}}">{{value}}</span>
+    {{/each}}
+  </div>
+  {{/if}}
+
+  <div class="ys-chat-total">
+    <span class="ys-total-value">{{total}}</span>
+    {{#if outcome}}<span class="ys-outcome">{{outcome}}</span>{{/if}}
+    {{#if dcLabel}}<span class="ys-dc">{{dcLabel}}</span>{{/if}}
+  </div>
+
+  <div class="ys-chat-details">
+    {{#each rows}}
+    <div class="ys-row"><span>{{label}}</span><b>{{value}}</b></div>
+    {{/each}}
+  </div>
+
+  {{#if notes}}
+  <ul class="ys-chat-notes">
+    {{#each notes}}<li>{{this}}</li>{{/each}}
+  </ul>
+  {{/if}}
+</div>

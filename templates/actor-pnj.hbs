@@ -1,0 +1,148 @@
+<div class="ys-sheet ys-pnj">
+
+  {{!-- ============================== CABECERA ============================== --}}
+  <header class="ys-header">
+    <img class="ys-portrait" src="{{actor.img}}" title="{{ysT 'Sheet.PortraitTitle' name=actor.name}}" alt="{{ysT 'Sheet.PortraitTitle' name=actor.name}}"/>
+    <div class="ys-head-main">
+      <input class="ys-charname" type="text" name="name" value="{{actor.name}}" placeholder="{{ysT 'Sheet.PNJ.NamePlaceholder'}}"/>
+      <div class="ys-profile-grid">
+        <label class="ys-field ys-span4"><span>{{ysT "Sheet.PNJ.QuickNotes"}}</span>
+          <input type="text" name="system.profesion" value="{{system.profesion}}" placeholder="{{ysT 'Sheet.PNJ.QuickNotesPlaceholder'}}"/>
+        </label>
+      </div>
+    </div>
+    <div class="ys-head-vitals">
+      <div class="ys-vital ys-vital-salud">
+        <span class="ys-vital-label">{{ysT "Sheet.Health"}}</span>
+        <div class="ys-vital-inputs">
+          <input type="number" name="system.salud.value" value="{{system.salud.value}}" title="{{ysT 'Sheet.HealthCurrentTitle'}}"/>
+          <span class="ys-vital-sep">/</span>
+          <input type="number" name="system.salud.max" value="{{system.salud.max}}" title="{{ysT 'Sheet.PNJ.HealthMaxTitle'}}"/>
+        </div>
+      </div>
+      <div class="ys-head-badges">
+        <span class="ys-badge ys-badge-salud" title="{{ysT 'Sheet.HealthPenaltyTitle'}}">{{ysT "Sheet.HealthPenaltyBadge" pen=system.derived.penSalud}}</span>
+        <span class="ys-badge ys-badge-prot" title="{{ysT 'Sheet.ProtectionPenaltyTitle'}}">{{ysT "Sheet.ProtectionPenaltyBadge" pen=system.derived.penProteccion}}</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="ys-body">
+
+    <div class="ys-panel ys-panel-attrs">
+      <h3 class="ys-panel-title">{{ysT "Sheet.PNJ.AttrsPanelTitle"}}</h3>
+      <div class="ys-attr-row">
+        {{#each attrs}}
+        <label class="ys-attr" title="{{label}}">
+          <span class="ys-attr-abbr">{{abbr}}</span>
+          <input type="number" name="system.attributes.{{key}}" value="{{value}}" step="1"/>
+          <span class="ys-attr-name">{{label}}</span>
+        </label>
+        {{/each}}
+      </div>
+      <div class="ys-derived-row">
+        <div class="ys-derived" title="{{ysT 'Sheet.Derived.AgiTitle'}}"><span>{{ysT "Sheet.Derived.Agi"}}</span><b>{{system.derived.agi}}</b></div>
+        <div class="ys-derived" title="{{ysT 'Sheet.Derived.AplomoTitle'}}"><span>{{ysT "Sheet.Derived.Aplomo"}}</span><b>{{system.derived.aplomo}}</b></div>
+        <div class="ys-derived" title="{{ysT 'Sheet.Derived.PerspicaciaTitle'}}"><span>{{ysT "Sheet.Derived.Perspicacia"}}</span><b>{{system.derived.perspicacia}}</b></div>
+        <div class="ys-derived" title="{{ysT 'Sheet.Derived.IniciativaTitle'}}"><span>{{ysT "Sheet.Derived.Iniciativa"}}</span><b>{{system.derived.iniciativa}}</b></div>
+        <div class="ys-derived" title="{{ysT 'Sheet.Derived.ResFisicaTitle'}}"><span>{{ysT "Sheet.Derived.ResFisica"}}</span><b>{{system.derived.resFisica}}</b></div>
+        <div class="ys-derived" title="{{ysT 'Sheet.Derived.DefensaTitle'}}"><span>{{ysT "Sheet.Derived.Defensa"}}</span><b>{{system.derived.defensa}}</b></div>
+        <div class="ys-derived" title="{{ysT 'Sheet.Derived.ArmaduraTitle'}}"><span>{{ysT "Sheet.Derived.Armadura"}}</span><b>{{system.derived.reduccionArmadura}}</b></div>
+        <div class="ys-derived" title="{{ysT 'Sheet.Derived.BonusEscudoTitle'}}"><span>{{ysT "Sheet.DerivedBonusEscudo"}}</span><b>+{{system.derived.bonusEscudo}}</b></div>
+      </div>
+    </div>
+
+    <div class="ys-panel ys-panel-pnj-rolls">
+      <h3 class="ys-panel-title">{{ysT "Sheet.PNJ.RollsPanelTitle"}}</h3>
+      <div class="ys-skills-grid ys-skills-grid-pnj">
+        {{#each skillGroups}}
+        <div class="ys-skill-group">
+          <h4>{{title}}</h4>
+          {{#each skills}}
+          <div class="ys-skill-row">
+            <button type="button" class="ys-skill-roll" data-action="rollSkill" data-skill="{{key}}" title="{{ysT 'Sheet.SkillRollTitle' label=label attr=attrLabel dice=dice value=attrValue}}">
+              <i class="fa-solid fa-dice-d6"></i> {{label}} <span class="ys-skill-attr">({{attrAbbr}})</span>
+            </button>
+            <input class="ys-skill-dice" type="number" name="system.skills.{{key}}" value="{{dice}}" min="0" max="6" step="1" title="{{ysT 'Sheet.SkillDiceTitle' label=label}}"/>
+            <span class="ys-skill-bonus" title="{{ysT 'Sheet.SkillBonusTitle' attr=attrLabel}}">{{attrValue}}</span>
+          </div>
+          {{/each}}
+        </div>
+        {{/each}}
+      </div>
+      <div class="ys-resist-row">
+        <button type="button" class="ys-btn ys-btn-roll" data-action="rollInitiative" title="{{ysT 'Sheet.PNJ.InitiativeTitle'}}">
+          <i class="fa-solid fa-dice-d6"></i> {{ysT "Sheet.PNJ.InitiativeBtn" bonus=system.derived.iniciativa}}
+        </button>
+        <button type="button" class="ys-btn ys-btn-roll" data-action="rollResistance" data-kind="fisica" title="{{ysT 'Sheet.PNJ.ResistFisicaTitle' target=system.derived.resFisica}}">
+          <i class="fa-solid fa-dice-d6"></i> {{ysT "Sheet.PNJ.ResistFisicaBtn" target=system.derived.resFisica}}
+        </button>
+      </div>
+    </div>
+
+    <div class="ys-panel ys-panel-armas">
+      <h3 class="ys-panel-title">{{ysT "Sheet.WeaponsTitle"}} <button type="button" class="ys-btn ys-btn-small" data-action="addArma"><i class="fa-solid fa-plus"></i> {{ysT "Sheet.AddWeapon"}}</button></h3>
+      <div class="ys-table ys-armas-table">
+        <div class="ys-thead ys-armas-row">
+          <span>{{ysT "Sheet.WeaponsCols.name"}}</span><span>{{ysT "Sheet.WeaponsCols.attack"}}</span><span>{{ysT "Sheet.WeaponsCols.baseDamage"}}</span><span>{{ysT "Sheet.WeaponsCols.damageBonus"}}</span><span>{{ysT "Sheet.WeaponsCols.totalDamage"}}</span><span>{{ysT "Sheet.WeaponsCols.notes"}}</span><span>{{ysT "Sheet.WeaponsCols.actions"}}</span>
+        </div>
+        {{#each armas}}
+        <div class="ys-trow ys-armas-row">
+          <input type="text" name="system.armas.{{index}}.nombre" value="{{nombre}}" placeholder="{{ysT 'Sheet.WeaponNamePlaceholder'}}"/>
+          <select name="system.armas.{{index}}.ataque">
+            {{#each @root.armaAtaqueOptions}}
+            <option value="{{value}}" {{#if (ysEq value ../ataque)}}selected{{/if}}>{{label}}</option>
+            {{/each}}
+          </select>
+          <input type="number" name="system.armas.{{index}}.dano_base" value="{{dano_base}}" min="0" step="1" title="{{ysT 'Sheet.WeaponBaseDamageTitle'}}"/>
+          <select name="system.armas.{{index}}.bonif">
+            {{#each @root.armaBonifOptions}}
+            <option value="{{value}}" {{#if (ysEq value ../bonif)}}selected{{/if}}>{{label}}</option>
+            {{/each}}
+          </select>
+          <span class="ys-dano-total" title="{{ysT 'Sheet.WeaponTotalDamageTitle'}}">{{danoTotal}}</span>
+          <input type="text" name="system.armas.{{index}}.notas" value="{{notas}}" placeholder="{{ysT 'Sheet.WeaponNotesPlaceholder'}}"/>
+          <span class="ys-row-actions">
+            <button type="button" class="ys-btn ys-btn-roll" data-action="rollAttack" data-index="{{index}}" title="{{ysT 'Sheet.AttackBtnTitle' attack=ataqueLabel}}"><i class="fa-solid fa-crosshairs"></i> {{ysT "Sheet.AttackBtn"}}</button>
+            <button type="button" class="ys-btn ys-btn-dmg" data-action="rollDamage" data-index="{{index}}" title="{{ysT 'Sheet.DamageBtnTitle'}}"><i class="fa-solid fa-heart-crack"></i> {{ysT "Sheet.DamageBtn"}}</button>
+            <button type="button" class="ys-btn ys-btn-icon ys-btn-del" data-action="removeArma" data-index="{{index}}" title="{{ysT 'Sheet.RemoveWeaponTitle'}}"><i class="fa-solid fa-trash"></i></button>
+          </span>
+        </div>
+        {{else}}
+        <p class="ys-empty">{{ysT "Sheet.NoWeapons"}}</p>
+        {{/each}}
+      </div>
+      <p class="ys-hint"><i class="fa-solid fa-circle-info"></i> {{ysT "Sheet.PNJ.CombatHint"}}</p>
+    </div>
+
+    <div class="ys-panel ys-panel-protecciones">
+      <h3 class="ys-panel-title">{{ysT "Sheet.ProtectionsTitle"}} <button type="button" class="ys-btn ys-btn-small" data-action="addProteccion"><i class="fa-solid fa-plus"></i> {{ysT "Sheet.AddProtection"}}</button></h3>
+      <div class="ys-table ys-prot-table">
+        <div class="ys-thead ys-prot-row">
+          <span>{{ysT "Sheet.ProtectionCols.name"}}</span><span>{{ysT "Sheet.ProtectionCols.type"}}</span><span>{{ysT "Sheet.ProtectionCols.level"}}</span><span>{{ysT "Sheet.ProtectionCols.effect"}}</span><span></span>
+        </div>
+        {{#each protecciones}}
+        <div class="ys-trow ys-prot-row">
+          <input type="text" name="system.protecciones.{{index}}.nombre" value="{{nombre}}" placeholder="{{ysT 'Sheet.ProtectionNamePlaceholder'}}"/>
+          <select name="system.protecciones.{{index}}.tipo">
+            {{#each @root.proteccionTipoOptions}}
+            <option value="{{value}}" {{#if (ysEq value ../tipo)}}selected{{/if}}>{{label}}</option>
+            {{/each}}
+          </select>
+          <input type="number" name="system.protecciones.{{index}}.nivel" value="{{nivel}}" min="0" max="5" step="1" title="{{ysT 'Sheet.ProtectionLevelTitle'}}"/>
+          <span class="ys-prot-efecto">{{efecto}}</span>
+          <button type="button" class="ys-btn ys-btn-icon ys-btn-del" data-action="removeProteccion" data-index="{{index}}" title="{{ysT 'Sheet.RemoveProtectionTitle'}}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        {{else}}
+        <p class="ys-empty">{{ysT "Sheet.PNJ.NoProtections"}}</p>
+        {{/each}}
+      </div>
+    </div>
+
+    <div class="ys-panel">
+      <h3 class="ys-panel-title">{{ysT "Sheet.PNJ.NotesTitle"}}</h3>
+      <textarea class="ys-big-textarea" name="system.notas" rows="5" placeholder="{{ysT 'Sheet.PNJ.NotesPlaceholder'}}">{{system.notas}}</textarea>
+    </div>
+
+  </section>
+</div>

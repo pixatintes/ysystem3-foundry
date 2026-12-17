@@ -1,0 +1,50 @@
+{
+  "id": "ysystem3",
+  "title": "Ysystem3",
+  "description": "Sistema de rol genérico Ysystem3 (3ª edición, Walhalla Ediciones) para Foundry VTT: ficha de PJ y PNJ, tiradas de habilidad y resistencia, iniciativa, combate y magia. Interfaz en catalán y español.",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "13.351"
+  },
+  "authors": [
+    {
+      "name": "pixatintes"
+    }
+  ],
+  "esmodules": [
+    "scripts/ysystem3.mjs"
+  ],
+  "styles": [
+    "styles/ysystem3.css"
+  ],
+  "languages": [
+    {
+      "lang": "ca",
+      "name": "Català",
+      "path": "lang/ca.json"
+    },
+    {
+      "lang": "es",
+      "name": "Español",
+      "path": "lang/es.json"
+    }
+  ],
+  "documentTypes": {
+    "Actor": {
+      "pj": {
+        "label": "Personaje Jugador"
+      },
+      "pnj": {
+        "label": "PNJ"
+      }
+    }
+  },
+  "initiative": "1d6 + @attributes.des + @attributes.int",
+  "grid": {
+    "type": 1,
+    "distance": 1,
+    "units": "m"
+  },
+  "flags": {}
+}
