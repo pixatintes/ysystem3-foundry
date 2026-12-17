@@ -1,0 +1,22 @@
+<div class="ys-talent-sheet">
+  <header class="ys-talent-head">
+    <img class="ys-talent-img" src="{{item.img}}" data-edit="img" data-action="editImage" title="{{item.name}}" alt="{{item.name}}"/>
+    <div class="ys-talent-head-main">
+      <label class="ys-field"><span>{{ysT "Talentos.NameLabel"}}</span>
+        <input type="text" name="name" value="{{item.name}}" placeholder="{{ysT 'Talentos.NamePlaceholder'}}"/>
+      </label>
+      <label class="ys-field"><span>{{ysT "Talentos.Category"}}</span>
+        <input type="text" name="system.categoria" value="{{system.categoria}}" placeholder="{{ysT 'Talentos.CategoryPlaceholder'}}" list="ys-talent-cats"/>
+        <datalist id="ys-talent-cats">
+          {{#each categorias}}<option value="{{this}}"></option>{{/each}}
+        </datalist>
+      </label>
+    </div>
+  </header>
+  <div class="ys-talent-body">
+    <label class="ys-field ys-textarea"><span>{{ysT "Talentos.Description"}}</span>
+      <textarea name="system.descripcion" rows="12" placeholder="{{ysT 'Talentos.DescriptionPlaceholder'}}">{{system.descripcion}}</textarea>
+    </label>
+    <p class="ys-hint">{{ysT "Talentos.NoMechanicsHint"}}</p>
+  </div>
+</div>

@@ -33,14 +33,7 @@
   </ul>
   {{/if}}
 
-  {{#if chatDamage}}
-  <div class="ys-chat-actions">
-    <button type="button" class="ys-chat-damage-btn" data-action="ys-chat-damage"
-            data-actor-id="{{chatDamage.actorId}}" data-weapon-index="{{chatDamage.weaponIndex}}"
-            data-critico="{{#if chatDamage.critico}}1{{else}}0{{/if}}" data-apuntar="{{chatDamage.apuntar}}"
-            data-target-id="{{chatDamage.targetId}}" title="{{ysT 'Card.Actions.DamageTitle'}}">
-      <i class="fa-solid fa-heart-crack"></i> {{ysT "Card.Actions.Damage"}}
-    </button>
-  </div>
+  {{#if chatActionsHtml}}
+  <div class="ys-chat-actions">{{{chatActionsHtml}}}</div>
   {{/if}}
 </div>

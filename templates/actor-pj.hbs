@@ -41,6 +41,14 @@
           <span class="ys-vital-sep">/</span>
           <input type="number" name="system.salud.max" value="{{system.salud.max}}" title="{{ysT 'Sheet.HealthMaxTitle'}}"/>
         </div>
+        <div class="ys-thresholds" title="{{ysT 'Sheet.ThresholdsRFTitle'}}">
+          <span class="ys-thr-label">{{ysT "Sheet.ThresholdsRF"}}</span>
+          <span class="ys-thr{{#if system.umbrales_rf.u16}} ys-thr-done{{/if}}">16</span>
+          <span class="ys-thr{{#if system.umbrales_rf.u11}} ys-thr-done{{/if}}">11</span>
+          <span class="ys-thr{{#if system.umbrales_rf.u7}} ys-thr-done{{/if}}">7</span>
+          <span class="ys-thr{{#if system.umbrales_rf.u4}} ys-thr-done{{/if}}">4</span>
+          <span class="ys-thr{{#if system.umbrales_rf.u2}} ys-thr-done{{/if}}">2</span>
+        </div>
       </div>
       <div class="ys-vital ys-vital-estabilidad">
         <span class="ys-vital-label">{{ysT "Sheet.Stability"}}</span>
@@ -53,10 +61,19 @@
           <span class="ys-vital-sep">/</span>
           <input type="number" name="system.estabilidad.max" value="{{system.estabilidad.max}}" title="{{ysT 'Sheet.StabilityMaxTitle'}}"/>
         </div>
+        <div class="ys-thresholds" title="{{ysT 'Sheet.ThresholdsRMTitle'}}">
+          <span class="ys-thr-label">{{ysT "Sheet.ThresholdsRM"}}</span>
+          <span class="ys-thr{{#if system.umbrales_rm.u16}} ys-thr-done{{/if}}">16</span>
+          <span class="ys-thr{{#if system.umbrales_rm.u11}} ys-thr-done{{/if}}">11</span>
+          <span class="ys-thr{{#if system.umbrales_rm.u7}} ys-thr-done{{/if}}">7</span>
+          <span class="ys-thr{{#if system.umbrales_rm.u4}} ys-thr-done{{/if}}">4</span>
+          <span class="ys-thr{{#if system.umbrales_rm.u2}} ys-thr-done{{/if}}">2</span>
+        </div>
       </div>
       <div class="ys-head-badges">
         <span class="ys-badge ys-badge-salud" title="{{ysT 'Sheet.HealthPenaltyTitle'}}">{{ysT "Sheet.HealthPenaltyBadge" pen=system.derived.penSalud}}</span>
         <span class="ys-badge ys-badge-prot" title="{{ysT 'Sheet.ProtectionPenaltyTitle'}}">{{ysT "Sheet.ProtectionPenaltyBadge" pen=system.derived.penProteccion}}</span>
+        {{#if system.derived.penPoder}}<span class="ys-badge ys-badge-poder" title="{{ysT 'Sheet.PoderZeroTitle'}}">{{ysT "Sheet.PoderZeroBadge"}}</span>{{/if}}
       </div>
     </div>
   </header>
@@ -97,7 +114,10 @@
       </div>
 
       <div class="ys-panel ys-panel-session">
-        <h3 class="ys-panel-title">{{ysT "Sheet.SessionPanelTitle"}}</h3>
+        <h3 class="ys-panel-title">{{ysT "Sheet.SessionPanelTitle"}}
+          <button type="button" class="ys-btn ys-btn-small ys-btn-roll" data-action="spendGuion" title="{{ysT 'Sheet.SpendGuionTitle'}}" {{#if system.guion_usado}}disabled{{/if}}><i class="fa-solid fa-feather-pointed"></i> {{ysT "Sheet.SpendGuion"}}</button>
+          <button type="button" class="ys-btn ys-btn-small" data-action="startSession" title="{{ysT 'Sheet.StartSessionTitle'}}"><i class="fa-solid fa-rotate"></i> {{ysT "Sheet.StartSession"}}</button>
+        </h3>
         <div class="ys-session-grid">
           <div class="ys-session-item">
             <label>{{ysT "Sheet.Proezas"}}</label>
@@ -111,6 +131,9 @@
           </label>
           <label class="ys-check" title="{{ysT 'Sheet.GuionUsedTitle'}}">
             <input type="checkbox" name="system.guion_usado" {{checked system.guion_usado}}/> {{ysT "Sheet.GuionUsed"}}
+          </label>
+          <label class="ys-check" title="{{ysT 'Sheet.DefeatLleuUsedTitle'}}">
+            <input type="checkbox" name="system.defecto_leve_usado" {{checked system.defecto_leve_usado}}/> {{ysT "Sheet.DefeatLleuUsed"}}
           </label>
           <button type="button" class="ys-btn" data-action="recalcMax" title="{{ysT 'Sheet.RecalcMaxTitle'}}">
             <i class="fa-solid fa-calculator"></i> {{ysT "Sheet.RecalcMax"}}
@@ -173,6 +196,32 @@
           <div class="ys-derived"><span>{{ysT "Sheet.DerivedRedArmor"}}</span><b>{{system.derived.reduccionArmadura}}</b></div>
           <div class="ys-derived"><span>{{ysT "Sheet.DerivedBonusEscudo"}}</span><b>+{{system.derived.bonusEscudo}}</b></div>
         </div>
+        <div class="ys-combat-actions">
+          <button type="button" class="ys-btn ys-btn-roll" data-action="defendFull" title="{{ysT 'Sheet.DefendFullTitle'}}"><i class="fa-solid fa-shield"></i> {{ysT "Sheet.DefendFull"}}</button>
+          <button type="button" class="ys-btn ys-btn-roll" data-action="immobilize" title="{{ysT 'Sheet.ImmobilizeTitle'}}"><i class="fa-solid fa-hand-grab"></i> {{ysT "Sheet.Immobilize"}}</button>
+          <button type="button" class="ys-btn ys-btn-roll" data-action="freeSelf" title="{{ysT 'Sheet.FreeSelfTitle'}}"><i class="fa-solid fa-hand-fist"></i> {{ysT "Sheet.FreeSelf"}}</button>
+          <button type="button" class="ys-btn ys-btn-roll" data-action="fleeCombat" title="{{ysT 'Sheet.FleeCombatTitle'}}"><i class="fa-solid fa-person-running"></i> {{ysT "Sheet.FleeCombat"}}</button>
+          <button type="button" class="ys-btn ys-btn-roll" data-action="helpAgility" title="{{ysT 'Sheet.HelpAgilityTitle'}}"><i class="fa-solid fa-hands-helping"></i> {{ysT "Sheet.HelpAgility"}}</button>
+          {{#if isGM}}
+          <button type="button" class="ys-btn ys-btn-gm" data-action="toggleSurprised" title="{{ysT 'Sheet.ToggleSurprisedTitle'}}"><i class="fa-solid fa-face-surprise"></i> {{#if surprised}}{{ysT "Sheet.UnmarkSurprised"}}{{else}}{{ysT "Sheet.MarkSurprised"}}{{/if}}</button>
+          <button type="button" class="ys-btn ys-btn-gm" data-action="panicTool" title="{{ysT 'Sheet.PanicToolTitle'}}"><i class="fa-solid fa-ghost"></i> {{ysT "Sheet.PanicTool"}}</button>
+          {{/if}}
+        </div>
+        <div class="ys-temp-panel">
+          <div class="ys-temp-title">{{ysT "Sheet.TempBonusTitle"}}</div>
+          <div class="ys-temp-row">
+            <div class="ys-temp-item"><span>{{ysT "Sheet.TempBonusAgi"}}</span><b>{{system.derived.agi}}</b><small>{{ysT "Sheet.TempBonusMod" mod=system.bonos_temp.agi}}</small>
+              {{#if isPJ}}<button type="button" class="ys-btn ys-btn-small" data-action="adjustTempBonus" data-stat="agi" title="{{ysT 'Sheet.TempBonusAddTitle'}}">+3 (1 {{ysT "Sheet.ProezaWord"}})</button>{{/if}}
+            </div>
+            <div class="ys-temp-item"><span>{{ysT "Sheet.TempBonusAplomo"}}</span><b>{{system.derived.aplomo}}</b><small>{{ysT "Sheet.TempBonusMod" mod=system.bonos_temp.aplomo}}</small>
+              {{#if isPJ}}<button type="button" class="ys-btn ys-btn-small" data-action="adjustTempBonus" data-stat="aplomo" title="{{ysT 'Sheet.TempBonusAddTitle'}}">+3 (1 {{ysT "Sheet.ProezaWord"}})</button>{{/if}}
+            </div>
+            <div class="ys-temp-item"><span>{{ysT "Sheet.TempBonusPerspicacia"}}</span><b>{{system.derived.perspicacia}}</b><small>{{ysT "Sheet.TempBonusMod" mod=system.bonos_temp.perspicacia}}</small>
+              {{#if isPJ}}<button type="button" class="ys-btn ys-btn-small" data-action="adjustTempBonus" data-stat="perspicacia" title="{{ysT 'Sheet.TempBonusAddTitle'}}">+3 (1 {{ysT "Sheet.ProezaWord"}})</button>{{/if}}
+            </div>
+            <button type="button" class="ys-btn ys-btn-small" data-action="endTurn" title="{{ysT 'Sheet.EndTurnTitle'}}"><i class="fa-solid fa-hourglass-end"></i> {{ysT "Sheet.EndTurn"}}</button>
+          </div>
+        </div>
         <p class="ys-hint"><i class="fa-solid fa-circle-info"></i> {{ysT "Sheet.CombatHint"}}</p>
       </div>
 
@@ -180,7 +229,7 @@
         <h3 class="ys-panel-title">{{ysT "Sheet.WeaponsTitle"}} <button type="button" class="ys-btn ys-btn-small" data-action="addArma"><i class="fa-solid fa-plus"></i> {{ysT "Sheet.AddWeapon"}}</button></h3>
         <div class="ys-table ys-armas-table">
           <div class="ys-thead ys-armas-row">
-            <span>{{ysT "Sheet.WeaponsCols.name"}}</span><span>{{ysT "Sheet.WeaponsCols.attack"}}</span><span>{{ysT "Sheet.WeaponsCols.baseDamage"}}</span><span>{{ysT "Sheet.WeaponsCols.damageBonus"}}</span><span>{{ysT "Sheet.WeaponsCols.totalDamage"}}</span><span>{{ysT "Sheet.WeaponsCols.notes"}}</span><span>{{ysT "Sheet.WeaponsCols.actions"}}</span>
+            <span>{{ysT "Sheet.WeaponsCols.name"}}</span><span>{{ysT "Sheet.WeaponsCols.attack"}}</span><span>{{ysT "Sheet.WeaponsCols.baseDamage"}}</span><span>{{ysT "Sheet.WeaponsCols.damageBonus"}}</span><span>{{ysT "Sheet.WeaponsCols.totalDamage"}}</span><span title="{{ysT 'Sheet.WeaponAutomaticTitle'}}">{{ysT "Sheet.WeaponsCols.auto"}}</span><span>{{ysT "Sheet.WeaponsCols.notes"}}</span><span>{{ysT "Sheet.WeaponsCols.actions"}}</span>
           </div>
           {{#each armas}}
           <div class="ys-trow ys-armas-row">
@@ -197,6 +246,7 @@
               {{/each}}
             </select>
             <span class="ys-dano-total" title="{{ysT 'Sheet.WeaponTotalDamageTitle'}}">{{danoTotal}}</span>
+            <input type="checkbox" class="ys-auto-check" name="system.armas.{{index}}.automatica" {{checked automatica}} title="{{ysT 'Sheet.WeaponAutomaticTitle'}}"/>
             <input type="text" name="system.armas.{{index}}.notas" value="{{notas}}" placeholder="{{ysT 'Sheet.WeaponNotesPlaceholder'}}"/>
             <span class="ys-row-actions">
               <button type="button" class="ys-btn ys-btn-roll" data-action="rollAttack" data-index="{{index}}" title="{{ysT 'Sheet.AttackBtnTitle' attack=ataqueLabel}}"><i class="fa-solid fa-crosshairs"></i> {{ysT "Sheet.AttackBtn"}}</button>
@@ -239,7 +289,7 @@
     {{!-- ============================== MAGIA ============================== --}}
     <div class="tab {{tabs.magia.cssClass}}" data-group="primary" data-tab="magia">
       <div class="ys-panel ys-panel-magia">
-        <h3 class="ys-panel-title">{{ysT "Sheet.MagicTitle"}}</h3>
+        <h3 class="ys-panel-title">{{ysT "Sheet.MagicTitle"}} <button type="button" class="ys-btn ys-btn-small" data-action="recoverPower" title="{{ysT 'Sheet.RecoverPowerTitle'}}"><i class="fa-solid fa-moon"></i> {{ysT "Sheet.RecoverPower"}}</button></h3>
         <div class="ys-magic-row">
           <label class="ys-attr" title="{{ysT 'Sheet.MagicDiceTitle'}}">
             <span class="ys-attr-abbr">{{ysT "Sheet.MagicAbbr"}}</span>
@@ -256,6 +306,7 @@
           <label class="ys-session-item ys-inline-label"><span>{{ysT "Sheet.Experience"}}</span>
             <input type="number" name="system.experiencia" value="{{system.experiencia}}" min="0" step="1"/>
           </label>
+          {{#if system.derived.penPoder}}<span class="ys-badge ys-badge-poder" title="{{ysT 'Sheet.PoderZeroTitle'}}">{{ysT "Sheet.PoderZeroBadge"}}</span>{{/if}}
         </div>
         <p class="ys-hint">{{ysT "Sheet.MagicHint"}}</p>
       </div>
@@ -277,6 +328,14 @@
             </label>
             <button type="button" class="ys-btn ys-btn-icon ys-btn-del" data-action="removePoder" data-index="{{index}}" title="{{ysT 'Sheet.RemovePowerTitle'}}"><i class="fa-solid fa-trash"></i></button>
           </div>
+          <div class="ys-poder-extra">
+            <label class="ys-poder-dif" title="{{ysT 'Sheet.PowerExtraCostTitle'}}">{{ysT "Sheet.PowerExtraCost"}}
+              <input type="number" name="system.poderes.{{index}}.coste_extra" value="{{coste_extra}}" min="0" step="1"/>
+            </label>
+            <label class="ys-poder-dif" title="{{ysT 'Sheet.PowerDamageTitle'}}">{{ysT "Sheet.PowerDamage"}}
+              <input type="number" name="system.poderes.{{index}}.dano" value="{{dano}}" min="0" step="1"/>
+            </label>
+          </div>
           <label class="ys-field ys-textarea"><span>{{ysT "Sheet.PowerDescription"}}</span>
             <textarea name="system.poderes.{{index}}.descripcion" rows="2">{{descripcion}}</textarea>
           </label>
@@ -296,9 +355,26 @@
         <h3 class="ys-panel-title">{{ysT "Sheet.EquipmentTitle"}}</h3>
         <textarea class="ys-big-textarea" name="system.equipo" rows="8" placeholder="{{ysT 'Sheet.EquipmentPlaceholder'}}">{{system.equipo}}</textarea>
       </div>
-      <div class="ys-panel">
-        <h3 class="ys-panel-title">{{ysT "Sheet.TalentsTitle"}}</h3>
-        <textarea class="ys-big-textarea" name="system.talento" rows="5" placeholder="{{ysT 'Sheet.TalentsPlaceholder'}}">{{system.talento}}</textarea>
+      <div class="ys-panel ys-panel-talentos">
+        <h3 class="ys-panel-title">{{ysT "Talentos.Title"}} <small class="ys-muted">{{ysT "Talentos.Count" count=talentos.length}}</small></h3>
+        <div class="ys-talentos-list">
+          {{#each talentos}}
+          <div class="ys-talent-item" data-item-id="{{id}}">
+            <img class="ys-talent-icon" src="{{img}}" alt="{{name}}"/>
+            <div class="ys-talent-info">
+              <div class="ys-talent-name">{{name}}{{#if categoria}} <span class="ys-talent-cat">{{categoria}}</span>{{/if}}</div>
+              <div class="ys-talent-desc">{{descripcion}}</div>
+            </div>
+            <span class="ys-row-actions">
+              <button type="button" class="ys-btn ys-btn-icon" data-action="editTalento" data-item-id="{{id}}" title="{{ysT 'Talentos.Edit'}}"><i class="fa-solid fa-pen"></i></button>
+              <button type="button" class="ys-btn ys-btn-icon ys-btn-del" data-action="removeTalento" data-item-id="{{id}}" title="{{ysT 'Talentos.Remove'}}"><i class="fa-solid fa-trash"></i></button>
+            </span>
+          </div>
+          {{else}}
+          <p class="ys-empty ys-talentos-empty">{{ysT "Talentos.Empty"}}</p>
+          {{/each}}
+        </div>
+        <p class="ys-hint"><i class="fa-solid fa-arrow-down"></i> {{ysT "Talentos.DropHint"}}</p>
       </div>
       <div class="ys-panel">
         <h3 class="ys-panel-title">{{ysT "Sheet.BackgroundTitle"}}</h3>

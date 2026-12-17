@@ -90,6 +90,23 @@ export function poderAtributoLabel(key) {
 // Habilidades que sufren la penalización por armadura/escudo (DES y FUE)
 export const ARMOR_PENALTY_ATTRS = new Set(["des", "fue"]);
 
+// Oscuridad / ausencia de luz: +5 a la DC de estas habilidades y −5 a Ocultación
+export const DARKNESS_SKILL_DELTA = {
+  atletismo: 5, auxilio: 5, conducir: 5, entorno: 5, informacion: 5,
+  lucha: 5, mecanica: 5, observacion: 5, psicologia: 5, punteria: 5,
+  rastreo: 5, supervivencia: 5, ocultacion: -5
+};
+
+export function darkDelta(skillKey) {
+  return DARKNESS_SKILL_DELTA[skillKey] ?? 0;
+}
+
+/** Edad numérica (primer entero del campo Edad) para desempates de iniciativa; Infinity si no hay número. */
+export function parseAge(edad) {
+  const m = String(edad ?? "").match(/\d+/);
+  return m ? Number(m[0]) : Number.POSITIVE_INFINITY;
+}
+
 /**
  * Penalización en dados por pérdida de Salud:
  *  -1D si baja de 11, -2D si baja de 7, -3D si baja de 4.

@@ -1,7 +1,9 @@
 // Ysystem3 — punto de entrada del sistema
-import { YsystemActorData } from "./data-models.mjs";
+import { YsystemActorData, YsystemTalentoData } from "./data-models.mjs";
 import { YsystemActorSheet } from "./actor-sheet.mjs";
+import { YsystemTalentoSheet } from "./item-sheet.mjs";
 import * as rolls from "./rolls.mjs";
+import * as mechanics from "./mechanics.mjs";
 import * as i18n from "./i18n.mjs";
 
 const SYSTEM_ID = "ysystem3";
@@ -13,7 +15,7 @@ function refreshLocalizedWindows() {
   } catch { /* sin registro de instancias */ }
   for (const app of apps) {
     if (!app?.rendered) continue;
-    if (app instanceof YsystemActorSheet) {
+    if (app instanceof YsystemActorSheet || app instanceof YsystemTalentoSheet) {
       try { app.render(); } catch (err) { console.warn("Ysystem3 | No se pudo refrescar una hoja", err); }
     } else if (app.constructor?.name === "SettingsConfig") {
       try { app.render(); } catch { /* menú de ajustes cerrado */ }
@@ -21,21 +23,65 @@ function refreshLocalizedWindows() {
   }
 }
 
+/** Migración v1.1: los actores existentes (con Poder 0 por defecto) reciben su Poder inicial una sola vez. */
+function migrateExistingActorsPower() {
+  const pending = [];
+  for (const actor of game.actors ?? []) {
+    if (!["pj", "pnj"].includes(actor.type)) continue;
+    if (actor.getFlag(SYSTEM_ID, "poderInicializado")) continue;
+    const updates = { [`flags.${SYSTEM_ID}.poderInicializado`]: true };
+    if ((Number(actor.system.poder?.value) || 0) <= 0) updates["system.poder.value"] = Math.max(0, Number(actor.system.derived?.poderMax) || 0);
+    pending.push(actor.update(updates).catch(() => {}));
+  }
+  return Promise.all(pending);
+}
+
+function registerChatClickRouter() {
+  let bound = false;
+  if (bound) return;
+  bound = true;
+  document.addEventListener("click", async (event) => {
+    const btn = event.target?.closest?.("[data-ys-action]");
+    if (!btn) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const action = btn.dataset.ysAction;
+    const holder = btn.closest("[data-message-id]") ?? btn.closest(".chat-message");
+    const messageId = holder?.dataset.messageId ?? holder?.dataset.id ?? btn.dataset.messageId;
+    const message = messageId ? game.messages?.get(messageId) : null;
+    if (!message) { ui.notifications.warn(i18n.t("Notifications.MessageNotFound")); return; }
+    try {
+      const handled = await rolls.handleChatAction(action, message, btn.dataset);
+      if (!handled) await mechanics.handleChatAction(action, message, btn.dataset);
+    } catch (err) {
+      console.error("Ysystem3 | Error al procesar la acción del chat", err);
+      ui.notifications.error(String(err?.message ?? err));
+    }
+  });
+}
+
 Hooks.once("init", () => {
   console.log("Ysystem3 | Inicializando sistema");
 
-  // Modelos de datos de Actor (PJ y PNJ comparten esquema)
+  // Modelos de datos
   CONFIG.Actor.dataModels.pj = YsystemActorData;
   CONFIG.Actor.dataModels.pnj = YsystemActorData;
+  CONFIG.Item.dataModels.talento = YsystemTalentoData;
   // Etiquetas de tipo traducidas (se resuelven con las traducciones que carga el sistema)
   CONFIG.Actor.typeLabels.pj = "YSYSTEM3.Actor.pj";
   CONFIG.Actor.typeLabels.pnj = "YSYSTEM3.Actor.pnj";
+  CONFIG.Item.typeLabels.talento = "YSYSTEM3.Talentos.TypeLabel";
 
-  // Hoja de actor por defecto para ambos tipos
+  // Hojas
   foundry.documents.collections.Actors.registerSheet(SYSTEM_ID, YsystemActorSheet, {
     types: ["pj", "pnj"],
     makeDefault: true,
     label: "YSYSTEM3.SheetName"
+  });
+  foundry.documents.collections.Items.registerSheet(SYSTEM_ID, YsystemTalentoSheet, {
+    types: ["talento"],
+    makeDefault: true,
+    label: "YSYSTEM3.Talentos.SheetName"
   });
 
   // Helpers de plantilla
@@ -80,13 +126,19 @@ Hooks.once("init", () => {
     i18n.whenReady().then(() => i18n.applyLanguage(game.settings.get(SYSTEM_ID, "language") || i18n.DEFAULT_LANGUAGE));
   });
 
-  // Iniciativa propia en el Combat Tracker: 1D6 + DES + INT
+  // Estados personalizados (sorpresa, inmovilizado, crisis, armas caídas…)
+  mechanics.registerStatuses();
+  mechanics.registerHooks();
+
+  // Iniciativa propia y orden del Combat Tracker: 1D6 + DES + INT y desempates del reglamento
   rolls.patchCombatInitiative();
 });
 
 Hooks.once("ready", () => {
-  // Botones de las tarjetas de ataque («Daño»)
-  rolls.registerChatListeners();
+  // Botones de las tarjetas de chat (Dany, repetir, defectos, umbrales, pánico…)
+  registerChatClickRouter();
+  // Migración: Puntos de Poder iniciales para actores creados antes de la v1.1
+  migrateExistingActorsPower();
 
   // API pública para macros y pruebas: game.ysystem3.*
   game.ysystem3 = {
@@ -102,10 +154,25 @@ Hooks.once("ready", () => {
     rollDamage: rolls.rollDamage,
     openDamageRollFromChat: rolls.openDamageRollFromChat,
     rollInitiativeRoll: rolls.rollInitiativeRoll,
+    handleChatAction: rolls.handleChatAction,
     getDC: rolls.getDC,
     saveDC: rolls.saveDC,
     getLanguage: i18n.getLanguage,
-    t: i18n.t
+    t: i18n.t,
+    mechanics: {
+      startSession: mechanics.startSession,
+      spendGuion: mechanics.spendGuion,
+      adjustTempBonus: mechanics.adjustTempBonus,
+      endTurn: mechanics.endTurn,
+      helpAgility: mechanics.helpAgility,
+      defendFull: mechanics.defendFull,
+      immobilize: mechanics.immobilize,
+      freeSelf: mechanics.freeSelf,
+      fleeCombat: mechanics.fleeCombat,
+      toggleSurprised: mechanics.toggleSurprised,
+      openPanicTool: mechanics.openPanicTool,
+      recoverPower: mechanics.recoverPower
+    }
   };
   // Reaplica el idioma cuando el almacén de ajustes ya está listo (por si el init fue demasiado pronto)
   i18n.whenReady().then(() => {

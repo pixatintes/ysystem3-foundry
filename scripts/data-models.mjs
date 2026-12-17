@@ -1,7 +1,16 @@
 // Ysystem3 — DataModel de Actor (PJ y PNJ comparten esquema; la hoja cambia según el tipo)
+// y DataModel de Item (talento).
 import { ATTRIBUTES, SKILLS, saludPenalty, armaDanoTotal } from "./config.mjs";
 
 const fields = foundry.data.fields;
+
+const thresholdsField = () => new fields.SchemaField({
+  u16: new fields.BooleanField({ required: true, initial: false }),
+  u11: new fields.BooleanField({ required: true, initial: false }),
+  u7: new fields.BooleanField({ required: true, initial: false }),
+  u4: new fields.BooleanField({ required: true, initial: false }),
+  u2: new fields.BooleanField({ required: true, initial: false })
+});
 
 export class YsystemActorData extends foundry.abstract.TypeDataModel {
 
@@ -35,6 +44,18 @@ export class YsystemActorData extends foundry.abstract.TypeDataModel {
       // Usos por sesión
       recuerdo_usado: new fields.BooleanField({ required: true, initial: false }),
       guion_usado: new fields.BooleanField({ required: true, initial: false }),
+      defecto_leve_usado: new fields.BooleanField({ required: true, initial: false }),
+
+      // Umbrales de Resistencia ya tirados en la sesión (16, 11, 7, 4, 2)
+      umbrales_rf: thresholdsField(),
+      umbrales_rm: thresholdsField(),
+
+      // Bonificadores temporales hasta «Fin de turno» (proezas +3, ayuda con Agilidad, defensa completa…)
+      bonos_temp: new fields.SchemaField({
+        agi: int(0),
+        aplomo: int(0),
+        perspicacia: int(0)
+      }),
 
       // Identidad y trasfondo
       profesion: text(),
@@ -51,13 +72,14 @@ export class YsystemActorData extends foundry.abstract.TypeDataModel {
       talento: text(),
       notas: text(),
 
-      // Armas (fila: nombre, ataque, daño base, bonificador, notas)
+      // Armas (fila: nombre, ataque, daño base, bonificador, notas, automática)
       armas: new fields.ArrayField(new fields.SchemaField({
         nombre: text(),
         ataque: new fields.StringField({ required: true, blank: false, choices: ["lucha", "punteria"], initial: "lucha" }),
         dano_base: int(3),
         bonif: new fields.StringField({ required: true, blank: false, choices: ["media_fue", "fue", "fue15", "per"], initial: "fue" }),
-        notas: text()
+        notas: text(),
+        automatica: new fields.BooleanField({ required: true, initial: false })
       }), { required: true, initial: [] }),
 
       // Protecciones (armaduras y escudos)
@@ -73,26 +95,45 @@ export class YsystemActorData extends foundry.abstract.TypeDataModel {
         tipo: text(),
         atributo: new fields.StringField({ required: true, blank: false, choices: ["car", "des", "fue", "int", "per"], initial: "int" }),
         dificultad: int(8),
+        coste_extra: int(0, { min: 0 }),
+        dano: int(0, { min: 0 }),
         descripcion: text(),
         detalles: text()
       }), { required: true, initial: [] })
     };
   }
 
+  /** Al crear un actor, los Puntos de Poder iniciales = 3 × dados de Magia/Psionica + Perspicacia. */
+  async _preCreate(data, options, user) {
+    const updates = { "flags.ysystem3.poderInicializado": true };
+    if ((Number(this.poder?.value) || 0) <= 0) {
+      const perspicacia = (Number(this.attributes?.int) || 0) + (Number(this.attributes?.per) || 0) + 5;
+      updates["system.poder.value"] = 3 * (Number(this.magia) || 0) + perspicacia;
+    }
+    try { this.parent?.updateSource?.(updates); } catch { /* sin padre */ }
+  }
+
   /** Valores derivados (no persistentes) */
   prepareDerivedData() {
     const a = this.attributes ?? {};
     const s = this.skills ?? {};
+    const bt = this.bonos_temp ?? {};
 
-    const agi = 3 * (Number(s.atletismo) || 0) + (Number(a.des) || 0);
-    const aplomo = (Number(a.car) || 0) + (Number(a.int) || 0) + 5;
-    const perspicacia = (Number(a.int) || 0) + (Number(a.per) || 0) + 5;
+    const agiBase = 3 * (Number(s.atletismo) || 0) + (Number(a.des) || 0);
+    const aplomoBase = (Number(a.car) || 0) + (Number(a.int) || 0) + 5;
+    const perspicaciaBase = (Number(a.int) || 0) + (Number(a.per) || 0) + 5;
+
+    const agi = agiBase + (Number(bt.agi) || 0);
+    const aplomo = aplomoBase + (Number(bt.aplomo) || 0);
+    const perspicacia = perspicaciaBase + (Number(bt.perspicacia) || 0);
+
     const iniciativa = (Number(a.des) || 0) + (Number(a.int) || 0);
     const resFisica = 12 - (Number(a.fue) || 0);
     const resMental = 12 - (Number(a.car) || 0);
 
     const saludValor = Number(this.salud?.value) || 0;
     const penSalud = saludPenalty(saludValor);
+    const penPoder = (Number(this.poder?.value) || 0) <= 0 ? 1 : 0;
 
     let penProteccion = 0;
     let reduccionArmadura = 0;
@@ -110,9 +151,12 @@ export class YsystemActorData extends foundry.abstract.TypeDataModel {
     }
 
     const proezasMax = Math.floor(((Number(a.fue) || 0) + (Number(a.int) || 0)) / 2) + 3;
-    const poderMax = 3 * (Number(this.magia) || 0) + perspicacia;
+    const poderMax = 3 * (Number(this.magia) || 0) + perspicaciaBase;
 
     this.derived = {
+      agiBase,
+      aplomoBase,
+      perspicaciaBase,
       agi,
       aplomo,
       perspicacia,
@@ -121,14 +165,26 @@ export class YsystemActorData extends foundry.abstract.TypeDataModel {
       resMental,
       penSalud,
       penProteccion,
+      penPoder,
       reduccionArmadura,
       bonusEscudo,
       defensa: agi + bonusEscudo,
       proezasMax,
       poderMax,
       saludMaxSugerida: (Number(a.fue) || 0) * 2 + 16,
-      estabilidadMaxSugerida: aplomo + 11,
+      estabilidadMaxSugerida: aplomoBase + 11,
       danoArmas: (this.armas ?? []).map(w => armaDanoTotal(w, a))
+    };
+  }
+}
+
+/** Item de tipo «talento»: descriptor arrastrable a la hoja (sin mecánica automatizada por ahora). */
+export class YsystemTalentoData extends foundry.abstract.TypeDataModel {
+  static defineSchema() {
+    const text = (initial = "") => new fields.StringField({ required: true, blank: true, initial });
+    return {
+      categoria: text(),
+      descripcion: text()
     };
   }
 }

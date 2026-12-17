@@ -8,6 +8,7 @@ import {
 } from "./config.mjs";
 import { t, whenReady } from "./i18n.mjs";
 import * as rolls from "./rolls.mjs";
+import * as mechanics from "./mechanics.mjs";
 
 const { ActorSheetV2 } = foundry.applications.sheets;
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -33,7 +34,21 @@ export class YsystemActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) 
       addPoder: YsystemActorSheet.onAddPoder,
       removePoder: YsystemActorSheet.onRemovePoder,
       recalcMax: YsystemActorSheet.onRecalcMax,
-      adjustVital: YsystemActorSheet.onAdjustVital
+      adjustVital: YsystemActorSheet.onAdjustVital,
+      startSession: YsystemActorSheet.onStartSession,
+      spendGuion: YsystemActorSheet.onSpendGuion,
+      adjustTempBonus: YsystemActorSheet.onAdjustTempBonus,
+      endTurn: YsystemActorSheet.onEndTurn,
+      helpAgility: YsystemActorSheet.onHelpAgility,
+      defendFull: YsystemActorSheet.onDefendFull,
+      immobilize: YsystemActorSheet.onImmobilize,
+      freeSelf: YsystemActorSheet.onFreeSelf,
+      fleeCombat: YsystemActorSheet.onFleeCombat,
+      toggleSurprised: YsystemActorSheet.onToggleSurprised,
+      panicTool: YsystemActorSheet.onPanicTool,
+      recoverPower: YsystemActorSheet.onRecoverPower,
+      removeTalento: YsystemActorSheet.onRemoveTalento,
+      editTalento: YsystemActorSheet.onEditTalento
     }
   };
 
@@ -87,6 +102,9 @@ export class YsystemActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) 
     context.system = system;
     context.isPNJ = isPNJ;
     context.isPJ = !isPNJ;
+    context.isGM = game.user.isGM;
+    context.surprised = !!actor.statuses?.has?.("ys-sorprendido");
+    context.immobilized = !!actor.statuses?.has?.("ys-inmovilizado");
 
     context.attrs = Object.values(ATTRIBUTES).map(a => ({
       key: a.key, label: attrLabel(a.key), abbr: attrAbbr(a.key), value: system.attributes[a.key]
@@ -119,6 +137,7 @@ export class YsystemActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) 
       bonif: w.bonif,
       bonifLabel: armaBonifLabel(w.bonif),
       notas: w.notas,
+      automatica: !!w.automatica,
       danoTotal: armaDanoTotal(w, system.attributes)
     }));
 
@@ -144,9 +163,21 @@ export class YsystemActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) 
       atributo: p.atributo,
       atributoLabel: ATTRIBUTES[p.atributo] ? attrAbbr(p.atributo) : p.atributo,
       dificultad: p.dificultad,
+      coste_extra: Number(p.coste_extra) || 0,
+      dano: Number(p.dano) || 0,
       descripcion: p.descripcion,
       detalles: p.detalles
     }));
+
+    context.talentos = actor.items.contents
+      .filter(i => i.type === "talento")
+      .map(i => ({
+        id: i.id,
+        name: i.name,
+        img: i.img,
+        categoria: i.system.categoria || "",
+        descripcion: i.system.descripcion || ""
+      }));
 
     context.armaAtaqueOptions = ARMA_ATAQUE_OPTIONS.map(value => ({ value, label: armaAtaqueLabel(value) }));
     context.armaBonifOptions = ARMA_BONIF_OPTIONS.map(value => ({ value, label: armaBonifLabel(value) }));
@@ -180,6 +211,15 @@ export class YsystemActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) 
     if (portrait) portrait.addEventListener("click", this._onPortraitClick.bind(this));
     // Los campos numéricos seleccionan su contenido al enfocar: escribir sustituye el valor (p. ej. "0" → "4")
     rolls.enhanceNumberInputs(this.element);
+  }
+
+  /** Solo se permiten arrastrar talentos (Items de tipo «talento») a la hoja. */
+  async _onDropItem(event, item) {
+    if (item?.type !== "talento") {
+      ui.notifications.warn(t("Talentos.OnlyTalents"));
+      return null;
+    }
+    return super._onDropItem(event, item);
   }
 
   _onPortraitClick(event) {
@@ -229,7 +269,7 @@ export class YsystemActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) 
   static async onAddArma(event) {
     event.preventDefault();
     const armas = foundry.utils.deepClone(this.actor.system.armas ?? []);
-    armas.push({ nombre: t("Sheet.NewWeapon"), ataque: "lucha", dano_base: 3, bonif: "fue", notas: "" });
+    armas.push({ nombre: t("Sheet.NewWeapon"), ataque: "lucha", dano_base: 3, bonif: "fue", notas: "", automatica: false });
     await this.actor.update({ "system.armas": armas });
     this.render();
   }
@@ -265,7 +305,7 @@ export class YsystemActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) 
   static async onAddPoder(event) {
     event.preventDefault();
     const poderes = foundry.utils.deepClone(this.actor.system.poderes ?? []);
-    poderes.push({ nombre: t("Sheet.NewPower"), tipo: "", atributo: "int", dificultad: 8, descripcion: "", detalles: "" });
+    poderes.push({ nombre: t("Sheet.NewPower"), tipo: "", atributo: "int", dificultad: 8, coste_extra: 0, dano: 0, descripcion: "", detalles: "" });
     await this.actor.update({ "system.poderes": poderes });
     this.render();
   }
@@ -311,5 +351,84 @@ export class YsystemActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) 
     });
     ui.notifications.info(t("Notifications.MaxAdjusted", { salud: saludMax, estabilidad: estMax }));
     this.render();
+  }
+
+  /* ------------------------------------------------------------------ recursos de sesión y combate */
+
+  static async onStartSession(event) {
+    event.preventDefault();
+    await mechanics.startSession(this.actor);
+  }
+
+  static async onSpendGuion(event) {
+    event.preventDefault();
+    await mechanics.spendGuion(this.actor);
+  }
+
+  static async onAdjustTempBonus(event, target) {
+    event.preventDefault();
+    await mechanics.adjustTempBonus(this.actor, target.dataset.stat, 3);
+  }
+
+  static async onEndTurn(event) {
+    event.preventDefault();
+    await mechanics.endTurn(this.actor);
+  }
+
+  static async onHelpAgility(event) {
+    event.preventDefault();
+    await mechanics.helpAgility(this.actor);
+  }
+
+  static async onDefendFull(event) {
+    event.preventDefault();
+    await mechanics.defendFull(this.actor);
+  }
+
+  static async onImmobilize(event) {
+    event.preventDefault();
+    await mechanics.immobilize(this.actor);
+  }
+
+  static async onFreeSelf(event) {
+    event.preventDefault();
+    await mechanics.freeSelf(this.actor);
+  }
+
+  static async onFleeCombat(event) {
+    event.preventDefault();
+    await mechanics.fleeCombat(this.actor);
+  }
+
+  static async onToggleSurprised(event) {
+    event.preventDefault();
+    await mechanics.toggleSurprised(this.actor);
+  }
+
+  static async onPanicTool(event) {
+    event.preventDefault();
+    await mechanics.openPanicTool(this.actor);
+  }
+
+  static async onRecoverPower(event) {
+    event.preventDefault();
+    await mechanics.recoverPower(this.actor);
+  }
+
+  /* ------------------------------------------------------------------ talentos (Items) */
+
+  static async onRemoveTalento(event, target) {
+    event.preventDefault();
+    const itemId = target.dataset.itemId;
+    const item = this.actor.items.get(itemId);
+    if (!item) return;
+    await item.delete();
+    this.render();
+  }
+
+  static async onEditTalento(event, target) {
+    event.preventDefault();
+    const item = this.actor.items.get(target.dataset.itemId);
+    if (item) item.sheet?.render(true);
   }
 }

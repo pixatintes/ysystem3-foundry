@@ -116,7 +116,7 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  min-width: 200px;
+  min-width: 214px;
 }
 .ys-vital {
   display: flex;
@@ -361,7 +361,7 @@
 .ys-table { display: flex; flex-direction: column; gap: 4px; }
 .ys-armas-row {
   display: grid;
-  grid-template-columns: 1.35fr 1.35fr 0.55fr 1.1fr 0.5fr 1.15fr auto;
+  grid-template-columns: 1.25fr 1.25fr 0.5fr 1.05fr 0.45fr 30px 1fr auto;
   gap: 4px;
   align-items: center;
 }
@@ -564,3 +564,118 @@
   text-transform: uppercase; letter-spacing: 0.04em;
 }
 .ys-chat-card .ys-chat-damage-btn:hover { border-color: #ff9d78; color: #fff; box-shadow: 0 0 8px rgba(224, 138, 90, 0.35); }
+
+/* ==========================================================================
+   V1.1.0 — umbrales, acciones de combate, bonus temporales, magia, talentos
+   ========================================================================== */
+
+.ys-thresholds { display: flex; align-items: center; gap: 2px; margin-top: 2px; }
+.ys-thr-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ys-muted); margin-right: 3px; }
+.ys-thr {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 16px; height: 14px; padding: 0 2px;
+  font-size: 9px; font-weight: 700; line-height: 1;
+  color: var(--ys-muted); background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--ys-border-soft); border-radius: 3px;
+}
+.ys-thr-done { color: #1a160c; background: var(--ys-gold); border-color: var(--ys-gold-soft); }
+
+.ys-badge-poder { border-color: #7d5aa6; color: #d9c2f5; background: rgba(80, 40, 120, 0.35); }
+
+.ys-combat-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.ys-sheet .ys-btn-gm { border-color: #7c5a2a; background: linear-gradient(180deg, #3c3220, #2a2418); color: #ecd9ac; }
+.ys-sheet .ys-btn-gm:hover { border-color: var(--ys-gold-soft); color: #fff; }
+.ys-sheet .ys-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+.ys-temp-panel {
+  margin: 6px 0 4px; padding: 6px 8px;
+  border: 1px solid var(--ys-border-soft); border-radius: 6px;
+  background: rgba(0, 0, 0, 0.2);
+}
+.ys-temp-title { font-size: 11px; font-weight: 700; color: var(--ys-gold-soft); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+.ys-temp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ys-temp-item {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 6px; border: 1px solid var(--ys-border-soft); border-radius: 5px;
+  background: rgba(0, 0, 0, 0.22); font-size: 12px;
+}
+.ys-temp-item span { color: var(--ys-muted); }
+.ys-temp-item b { color: var(--ys-gold-soft); font-size: 14px; }
+.ys-temp-item small { color: var(--ys-muted); font-size: 10px; }
+
+.ys-auto-check { width: 15px; height: 15px; margin: 0 auto; accent-color: var(--ys-gold); }
+
+.ys-poder-extra { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+
+.ys-panel-title .ys-btn-small { font-weight: 600; }
+
+/* Talentos (hoja de actor) */
+.ys-talentos-list { display: flex; flex-direction: column; gap: 6px; }
+.ys-talent-item {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 6px 8px; border: 1px solid var(--ys-border-soft); border-radius: 6px;
+  background: rgba(0, 0, 0, 0.2);
+}
+.ys-talent-icon { width: 34px; height: 34px; border-radius: 5px; border: 1px solid var(--ys-border); object-fit: cover; background: #111; flex: 0 0 auto; }
+.ys-talent-info { flex: 1 1 auto; min-width: 0; }
+.ys-talent-name { font-weight: 700; color: var(--ys-gold-soft); font-size: 13px; }
+.ys-talent-cat {
+  display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 9px;
+  font-size: 10px; font-weight: 500; color: var(--ys-muted);
+  border: 1px solid var(--ys-border-soft); background: rgba(0, 0, 0, 0.3);
+  vertical-align: middle;
+}
+.ys-talent-desc { font-size: 12px; color: var(--ys-text); line-height: 1.35; white-space: pre-wrap; margin-top: 2px; }
+.ys-talentos-empty { border: 1px dashed var(--ys-border-soft); border-radius: 6px; padding: 12px; text-align: center; }
+
+/* Hoja de Item: talento */
+.ysystem3.sheet.item.talent-sheet .window-content { padding: 0; }
+.ys-talent-sheet {
+  display: flex; flex-direction: column; height: 100%; min-height: 0;
+  padding: 10px 12px; gap: 8px;
+  background: linear-gradient(180deg, #26231d 0%, #1c1a16 100%);
+  color: #ece4d2; font-size: 13px;
+}
+.ys-talent-sheet .ys-field { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: #a89f8c; }
+.ys-talent-sheet .ys-field > span { text-transform: uppercase; letter-spacing: 0.04em; font-size: 10px; }
+.ys-talent-sheet input, .ys-talent-sheet textarea {
+  color: #ece4d2; background: #15130f; border: 1px solid #4a4031; border-radius: 4px;
+  padding: 4px 6px; font-size: 13px;
+}
+.ys-talent-sheet input:focus, .ys-talent-sheet textarea:focus { outline: none; border-color: #c9a227; }
+.ys-talent-sheet textarea { resize: vertical; line-height: 1.4; }
+.ys-talent-head { display: flex; gap: 10px; align-items: flex-start; }
+.ys-talent-img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; border: 2px solid #c9a227; background: #111; cursor: pointer; flex: 0 0 auto; }
+.ys-talent-head-main { flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ys-talent-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+.ys-talent-body textarea { min-height: 150px; }
+.ys-talent-sheet .ys-hint { margin: 0; font-size: 11px; color: #a89f8c; }
+
+/* Diálogo de repetición de dados */
+.ys-reroll-dice { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 4px 0 2px; }
+.ys-reroll-dice .ys-check { gap: 4px; }
+.ys-reroll-dice .ys-die {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 6px; font-weight: 800;
+  background: #3a342a; border: 1px solid #6b5a3d; color: #ece4d2;
+}
+.ys-reroll-dice .ys-die-six { background: #2f5a3a; border-color: #5fc27e; color: #d9ffe2; }
+.ys-reroll-dice .ys-die-one { background: #5a2a2a; border-color: #c25f5f; color: #ffdede; }
+
+/* Tarjetas de aviso y botones múltiples en el chat */
+.ys-chat-card.ys-chat-notice .ys-notice-body { padding: 8px 10px 6px; font-size: 13px; line-height: 1.4; color: #ece4d2; }
+.ys-chat-card.ys-chat-aviso { --ysc-accent: #c9a227; }
+.ys-chat-card.ys-chat-dano .ys-notice-body { border-top: 1px solid rgba(255, 255, 255, 0.07); }
+.ys-chat-card .ys-chat-actions { flex-wrap: wrap; gap: 5px; padding: 6px 8px 8px; }
+.ys-chat-card .ys-chat-btn {
+  flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  width: auto; min-width: 88px; margin: 0; padding: 5px 8px;
+  border: 1px solid #7a6a45; border-radius: 5px;
+  background: linear-gradient(180deg, #4a4030, #332c22); color: #f3ead6;
+  font-size: 12px; font-weight: 700; cursor: pointer; line-height: 1.2;
+}
+.ys-chat-card .ys-chat-btn:hover { border-color: #e2c35a; color: #fff; box-shadow: 0 0 6px rgba(201, 162, 39, 0.3); }
+.ys-chat-card .ys-chat-btn.ys-btn-dmg { border-color: #b5533c; background: linear-gradient(180deg, #6a2f22, #47201a); color: #ffe3d2; }
+.ys-chat-card .ys-chat-btn.ys-btn-dmg:hover { border-color: #ff9d78; color: #fff; }
+.ys-chat-card .ys-chat-btn.ys-btn-gm { border-color: #6b5a3d; background: linear-gradient(180deg, #2f2a20, #24201a); color: #e6d4a8; }
+.ys-chat-card .ys-chat-btn.ys-btn-gm:hover { border-color: #e2c35a; color: #fff; }
