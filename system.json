@@ -2,7 +2,7 @@
   "id": "ysystem3",
   "title": "Ysystem3",
   "description": "Sistema no oficial de Ysystem3 (3a edición, Walhalla Ediciones) para Foundry VTT: ficha de PJ y PNJ, tiradas de habilidad y resistencia, iniciativa, combate y magia. Interfaz en catalán y español.",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "compatibility": {
     "minimum": "13.332",
     "verified": "13.351"
@@ -18,7 +18,7 @@
   "readme": "https://github.com/pixatintes/ysystem3-foundry/blob/main/README.md",
   "bugs": "https://github.com/pixatintes/ysystem3-foundry/issues",
   "changelog": "https://github.com/pixatintes/ysystem3-foundry/releases",
-  "license": "MIT",
+  "license": "GPL-3.0",
   "esmodules": [
     "scripts/ysystem3.mjs"
   ],
