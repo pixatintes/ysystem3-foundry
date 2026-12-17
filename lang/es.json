@@ -43,7 +43,9 @@
       "RerollSelectOne": "Selecciona al menos un dado para repetir.",
       "SessionReset": "Recursos de sesión reiniciados para {actor}.",
       "SurprisedOn": "{actor} marcado como sorprendido (Defensa a la mitad; no actúa el 1er turno).",
-      "SurprisedOff": "Se ha quitado el estado sorprendido a {actor}."
+      "SurprisedOff": "Se ha quitado el estado sorprendido a {actor}.",
+      "DamageAlreadyApplied": "Este ataque ya ha aplicado el daño; no se puede convertir el crítico después.",
+      "RafagaProezaCost": "Ráfaga: la proeza se gasta por cada objetivo; hacen falta {cost} proezas y solo tienes {available}."
     },
     "Errors": {
       "WeaponNotFound": "Arma no encontrada"
@@ -140,7 +142,6 @@
       "impacto": "IMPACTO",
       "falloAtaque": "FALLO",
       "criticoAtaque": "¡CRÍTICO! (impacta: daño fijo ×2 e ignora armadura)",
-      "pifiaAtaque": "PIFIA (fallo: arma caída o encasquillada)",
       "supera": "SUPERA",
       "fallaRes": "FALLA",
       "dano": "DAÑO APLICADO",
@@ -271,12 +272,12 @@
       "MagicDiceTitle": "Dados en la habilidad especial Magia o Psiónica (0–3D)",
       "MagicDiceLabel": "Dados",
       "CastPower": "Lanzar poder",
-      "CastPowerTitle": "Tirar Magia/Psionica + atributo del poder contra la dificultad del poder",
+      "CastPowerTitle": "Tirar Magia/Psiónica + atributo del poder contra la dificultad del poder",
       "PowerMax": "Poder máx.",
-      "PowerMaxTitle": "3 × dados en Magia/Psionica + Perspicacia",
+      "PowerMaxTitle": "3 × dados en Magia/Psiónica + Perspicacia",
       "PowerPoints": "Puntos de Poder",
       "Experience": "Experiencia",
-      "MagicHint": "Tirada de lanzamiento: dados de Magia/Psionica + bonificador del atributo del que dependa el poder, contra la dificultad del poder (8, 12 o 16). Coste de Poder: 2 / 4 / 6 puntos según la dificultad, más el coste extraordinario del poder. Al llegar a 0 puntos de Poder se sufre −1D a todas las tiradas.",
+      "MagicHint": "Tirada de lanzamiento: dados de Magia/Psiónica + bonificador del atributo del que dependa el poder, contra la dificultad del poder (8, 12 o 16). Coste de Poder: 2 / 4 / 6 puntos según la dificultad, más el coste extraordinario del poder. Al llegar a 0 puntos de Poder se sufre −1D a todas las tiradas.",
       "PowersTitle": "Poderes y hechizos",
       "AddPower": "Añadir poder",
       "NewPower": "Nuevo poder",
@@ -290,8 +291,6 @@
       "NoPowers": "Sin poderes. Pulsa «Añadir poder».",
       "EquipmentTitle": "Equipo y pertenencias",
       "EquipmentPlaceholder": "Objetos que lleva encima y equipo de viaje...",
-      "TalentsTitle": "Talentos",
-      "TalentsPlaceholder": "Talentos del personaje (PJ pregenerados)...",
       "BackgroundTitle": "Trasfondo e historial",
       "BackgroundPlaceholder": "Historial del personaje...",
       "PNJ": {
@@ -310,10 +309,8 @@
         "NotesTitle": "Descripción y notas",
         "NotesPlaceholder": "Descripción, tácticas, equipo..."
       },
-      "DefeatLleuUsed": "Defecto leve usado (1/sesión)",
-      "DefeatLleuUsedTitle": "Márcalo si el DJ ya ha activado tu defecto leve esta sesión (1/sesión)",
       "DefendFull": "Defenderse por completo",
-      "DefendFullTitle": "Tira 1D y súmalo a la Defensa este turno; renuncia a atacar y sube una posición de iniciativa el turno siguiente",
+      "DefendFullTitle": "Tira 1D y súmalo a la Defensa este turno; renuncia a atacar. El turno siguiente ganas una posición de iniciativa: recuérdalo en el Combat Tracker",
       "EndTurn": "Fin de turno",
       "EndTurnTitle": "Limpia los bonos temporales (proezas, ayuda con Agilidad, defensa completa…)",
       "FleeCombat": "Huir",
@@ -352,7 +349,9 @@
       "ThresholdsRFTitle": "Umbrales de Resistencia Física (16, 11, 7, 4, 2): se marcan al cruzarlos por primera vez en la sesión; al cruzarlos hay que tirar RF",
       "ThresholdsRM": "Umbrales RM",
       "ThresholdsRMTitle": "Umbrales de Resistencia Mental (16, 11, 7, 4, 2): se marcan al cruzarlos por primera vez en la sesión; al cruzarlos hay que tirar RM",
-      "WeaponAutomaticTitle": "Arma automática: permite disparar ráfagas (Puntería)"
+      "WeaponAutomaticTitle": "Arma automática: permite disparar ráfagas (Puntería)",
+      "DefectLleuUsed": "Defecto leve usado (1/sesión)",
+      "DefectLleuUsedTitle": "Márcalo si el DJ ya ha activado tu defecto leve esta sesión (1/sesión)"
     },
     "Dialog": {
       "Roll": "Tirar",
@@ -360,7 +359,6 @@
       "ApplyDamage": "Aplicar daño",
       "DC": "Dificultad (DC)",
       "IsProfession": "¿Es de profesión? (+3)",
-      "Helpers": "Ayudantes (×2; máx. +10)",
       "SpendProeza": "Gastar proeza: +1D",
       "SpendProezaNoCrit": "Gastar proeza: +1D (no anula críticos)",
       "Recuerdo": "Recuerdo cuando…: +2D (1/sesión)",
@@ -424,7 +422,8 @@
         "Cover_12": "Tres cuartos resguardado (+12)",
         "Darkness": "Oscuridad (+5 a la Defensa efectiva del objetivo)",
         "Knockout": "Noquear (requiere 1D de apuntar; cuerpo a cuerpo)",
-        "Rafaga": "Ráfaga (dispara a todos los objetivos seleccionados: {count})"
+        "Rafaga": "Ráfaga (dispara a todos los objetivos seleccionados: {count})",
+        "RafagaHint": "Ráfaga: cada objetivo realiza una tirada independiente. La proeza se gasta por cada objetivo y el Recuerdo cuando… solo se aplica a la primera tirada."
       },
       "Damage": {
         "Title": "Daño de {weapon}",
@@ -514,7 +513,6 @@
         "RecuerdoBonusNote": "Recuerdo cuando…: +2D.",
         "ResistFisicaFail": "Si falla: cae inconsciente.",
         "ResistMentalFail": "Si falla: crisis de locura temporal.",
-        "PowerCost": "Coste de Poder: {cost} puntos (más el coste extraordinario del poder, si lo tiene).",
         "Initiative": "1D6 ({die}) + Iniciativa {bonus} (DES + INT).",
         "InitiativeSix": "¡6 en el dado! Acción extra al comienzo del primer turno (solo el personaje con mayor iniciativa de los que sacaron 6).",
         "InitiativeSixShort": "¡6 en el dado! Acción extra al comienzo del primer turno.",
@@ -536,7 +534,6 @@
         "CrisisDuration": "Duración de la crisis de locura temporal: {roll} {unit}.",
         "CritConverted": "Crítico convertido en fallo simple: {target} gasta todas sus proezas ({proezas}).",
         "CritProeza": "Crítico: {actor} gana +1 proeza.",
-        "CritProezaShort": "+1 proeza",
         "DarknessAttack": "Oscuridad: +5 a la Defensa efectiva del objetivo.",
         "DarknessSkill": "Oscuridad: DC efectiva {dc} ({delta}).",
         "HelpDice": "Ayuda: {dice}D prestados por otros PJ (cada ayudante tira con 1D menos).",
@@ -572,7 +569,9 @@
         "ResistFisicaSuccess": "Supera la Resistencia Física.",
         "ResistMentalSuccess": "Supera la Resistencia Mental.",
         "TargetImmobilized": "Objetivo inmovilizado: Defensa a la mitad ({halved} en vez de {value}).",
-        "TargetSurprised": "Objetivo sorprendido: Defensa a la mitad ({halved} en vez de {value})."
+        "TargetSurprised": "Objetivo sorprendido: Defensa a la mitad ({halved} en vez de {value}).",
+        "RafagaProeza": "Ráfaga: se ha descontado 1 proeza por esta tirada (1 por objetivo; {count} en total).",
+        "RafagaRecuerdo": "Ráfaga: el Recuerdo cuando… solo se aplica a la primera tirada (esta)."
       },
       "Buttons": {
         "ApplyPowerDamage": "Aplicar daño ({dano})",
@@ -617,7 +616,7 @@
       "AppliedGrave": "Defecto grave activado: tirada repetida con −1D y +1 proeza para {actor}.",
       "AppliedLeve": "Defecto leve activado: tirada repetida (1/sesión) para {actor}.",
       "ConfirmGrave": "Defecto grave de {actor}: «{defect}». Se repetirá la tirada con 1D menos y {actor} recibirá 1 proeza (los críticos de la tirada original se anulan).",
-      "ConfirmLeve": "Defecto leve de {actor}: «{defect}». Se repetirá la tirada con los mismos dados, sin proeza (los críticos de la tirada original se anulan). Solo 1 vez por sesión.",
+      "ConfirmLeve": "Defecto leve de {actor}: «{defect}». Se repetirá la tirada con el mismo número de dados (mismas condiciones), sin proeza (los críticos de la tirada original se anulan). Solo 1 vez por sesión.",
       "LeveAlready": "El defecto leve de {actor} ya se ha usado esta sesión.",
       "NoDefect": "(sin defecto definido)",
       "TitleGrave": "Activar defecto grave — {actor}",
@@ -647,7 +646,7 @@
       "Units_days": "días",
       "Units_weeks": "semanas",
       "PanicAnnounce": "Anunciar tirada de pánico",
-      "PanicDialogNote": "Anuncia una tirada de pánico para {actor}. Los jugadores podrán subir el Aplomo con proezas (+3 por proeza) o Recursos antes de que el DJ pulse «Tirar pánico».",
+      "PanicDialogNote": "Anuncia una tirada de pánico para {actor}. Los jugadores pueden subir el Aplomo con proezas (+3 por proeza, desde la ficha) antes de que el DJ pulse «Tirar pánico».",
       "PanicLose": "Pérdida de Estabilidad: −{loss} puntos.",
       "PanicSafe": "El Aplomo supera la tirada: no pierde Estabilidad.",
       "PanicMode": "Modo",
@@ -686,14 +685,15 @@
       "FreeFail": "{actor} no consigue zafarse de {target}.",
       "FreeStatusRemoveManually": "No se ha podido quitar el estado Inmovilizado automáticamente; quítalo manualmente.",
       "FreeStatusRemoved": "Se ha quitado el estado Inmovilizado.",
-      "FreeSuccess": "{actor} se zafa de {target}. No puede ser inmovilizado de nuevo por el mismo enemigo en este turno ni el siguiente.",
+      "FreeSuccess": "{actor} se zafa de {target}. No puede ser inmovilizado de nuevo por el mismo enemigo en este turno ni el siguiente (si procede, recuérdalo en el Combat Tracker).",
       "FreeTitle": "Zafarse",
       "FuerzaBrutaLabel": "Fuerza bruta (FUE)",
       "ImmobilizeBody": "{actor} intenta inmovilizar a {target}: Lucha contra Agilidad del objetivo +3 (DC {dc}).",
       "ImmobilizeFail": "No consigue inmovilizar a {target}.",
       "ImmobilizeSuccess": "{target} queda inmovilizado: Agilidad/2 y solo puede intentar Zafarse. Se puede desplazar 1 m por turno.",
       "ImmobilizeTitle": "Inmovilizar",
-      "LluitaLabel": "Lucha (DES)"
+      "LluitaLabel": "Lucha (DES)",
+      "AgiHelpNotAlly": "El token seleccionado no es un aliado; elige otro o no selecciones ningún objetivo."
     },
     "Talentos": {
       "Category": "Categoría",

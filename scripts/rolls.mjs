@@ -2,7 +2,7 @@
 import {
   ATTRIBUTES, SKILLS, ARMOR_PENALTY_ATTRS, clamp,
   armaDanoTotal, armaAtaqueLabel, armaBonifLabel,
-  maxProezasDano, apuntarMultiplicador,
+  maxProezasDano, apuntarMultiplicador, armaEsFuego,
   attrAbbr, skillLabel, darkDelta, parseAge
 } from "./config.mjs";
 import { t, whenReady } from "./i18n.mjs";
@@ -206,21 +206,25 @@ export function chatButtons(buttons = []) {
   }).join("");
 }
 
-async function sendCard(actor, cardData, roll = null, flags = {}) {
+async function sendCard(actor, cardData, roll = null, flags = {}, messageOptions = {}) {
   const content = await foundry.applications.handlebars.renderTemplate(CARD_TEMPLATE, cardData);
   if (roll && game.dice3d) {
     try { await game.dice3d.showForRoll(roll, game.user, true); } catch { /* sin Dice So Nice */ }
   }
   const speaker = foundry.documents.ChatMessage.implementation.getSpeaker({ actor });
   const messageData = { speaker, content, flags: { [SYSTEM_ID]: flags } };
+  const CM = foundry.documents.ChatMessage.implementation;
   if (roll) {
     messageData.rolls = [roll.toJSON()];
     try {
-      const mode = game.settings.get("core", "rollMode");
-      return await foundry.documents.ChatMessage.implementation.create(foundry.documents.ChatMessage.implementation.applyRollMode(messageData, mode));
+      const mode = messageOptions?.rollMode ?? game.settings.get("core", "rollMode");
+      return await CM.create(CM.applyRollMode(messageData, mode));
     } catch { /* fallback abajo */ }
   }
-  return foundry.documents.ChatMessage.implementation.create(messageData);
+  if (messageOptions?.rollMode) {
+    try { return await CM.create(CM.applyRollMode(messageData, messageOptions.rollMode)); } catch { /* fallback abajo */ }
+  }
+  return CM.create(messageData);
 }
 
 export async function sendNotice(actor, data, flags = {}) {
@@ -245,7 +249,8 @@ async function refreshCardMessage(message, cardData, flags) {
 function outcomeData({ dice, total, dc, allowCrit = true }) {
   const sixes = dice.filter(v => v === 6).length;
   const isCrit = allowCrit && sixes >= 2;
-  const isPifia = allowCrit && dice.length > 0 && dice.every(v => v === 1);
+  // La repetició amb proesa només impedeix el crític; la pífia continua sent possible.
+  const isPifia = dice.length > 0 && dice.every(v => v === 1);
   const result = { isCrit, isPifia, sixes, ones: dice.filter(v => v === 1).length, outcome: "", outcomeClass: "" };
   if (isPifia) {
     result.outcome = t("Outcomes.pifia");
@@ -315,41 +320,26 @@ function diceSummaryNote(actor, skillKey, armorPen) {
   return note;
 }
 
-function appendDicePenNotes(notes, state) {
-  if (state.penSalud) notes.push(t("Card.Notes.PenSaludNote", { pen: state.penSalud }));
-  if (state.armorPen) notes.push(t("Card.Notes.PenProtNote", { pen: state.armorPen }));
-  if (state.penExtra) notes.push(t("Card.Notes.PenExtraNote", { pen: state.penExtra }));
-  if (state.penPoder) notes.push(t("Card.Notes.PenPoderNote"));
-  if (state.helpDice > 0) notes.push(t("Card.Notes.HelpDice", { dice: state.helpDice }));
-}
-
-function appendPensCardNotes(notes, state) {
-  if (state.penSalud) notes.push(t("Card.Notes.PenSaludNote", { pen: state.penSalud }));
-  if (state.armorPen) notes.push(t("Card.Notes.PenProtNote", { pen: state.armorPen }));
-  if (state.penExtra) notes.push(t("Card.Notes.PenExtraNote", { pen: state.penExtra }));
-  if (state.penPoder) notes.push(t("Card.Notes.PenPoderNote"));
-  if (state.helpDice > 0) notes.push(t("Card.Notes.HelpDice", { dice: state.helpDice }));
-}
-
 function appendRerollNotes(notes, actor, state) {
   if (state.rerolled === "proeza") notes.push(t("Card.Notes.RerollProeza"));
   else if (state.rerolled === "defectoGrave") notes.push(t("Card.Notes.RerollDefectGrave", { actor: actor.name }));
   else if (state.rerolled === "defectoLleu") notes.push(t("Card.Notes.RerollDefectLeve", { actor: actor.name }));
 }
 
-function rerollAllowed(state, outcomeClass) {
+function rerollAllowed(state, outcomeClass, actor = null) {
+  if (actor && !isPJ(actor)) return false;
   const failed = outcomeClass === "fallo" || outcomeClass === "pifia";
   if (!failed) return false;
   return state.rerolled !== "proeza" && state.rerolled !== "defectoGrave" && state.rerolled !== "defectoLleu";
 }
 
-function addRerollButton(buttons, state, outcomeClass) {
-  if (!rerollAllowed(state, outcomeClass)) return;
+function addRerollButton(buttons, state, outcomeClass, actor = null) {
+  if (!rerollAllowed(state, outcomeClass, actor)) return;
   buttons.push({ action: "rerollProeza", label: t("Card.Buttons.RerollProeza"), icon: "fa-dice", cls: "ys-btn-roll", title: t("Card.Buttons.RerollProezaTitle") });
 }
 
 function addDefectButtons(buttons, actor, state) {
-  if (!["skill", "attack", "magic"].includes(state.kind)) return;
+  if (!["skill", "attack", "magic"].includes(state.kind) || !isPJ(actor)) return;
   buttons.push({ action: "defectGrave", label: t("Card.Buttons.DefectGrave"), icon: "fa-skull", cls: "ys-btn-gm", title: t("Card.Buttons.DefectGraveTitle") });
   if (!actor.system.defecto_leve_usado) {
     buttons.push({ action: "defectLeve", label: t("Card.Buttons.DefectLeve"), icon: "fa-clover", cls: "ys-btn-gm", title: t("Card.Buttons.DefectLeveTitle") });
@@ -409,8 +399,9 @@ export async function rollSkill(actor, skillKey, opts = {}) {
   await saveDC(foscor ? dc - foscorDelta : dc);
 
   const baseDice = Number(sys.skills?.[skillKey]) || 0;
-  const proezaReq = !!opts.proeza && isPJ(actor) && proezasOf(actor) >= 1;
   const recuerdoReq = !!opts.recuerdo && isPJ(actor) && !sys.recuerdo_usado;
+  // Recuerdo quan… i proeza són incompatibles: si tots dos estan marcats, només compta el Recuerdo.
+  const proezaReq = !!opts.proeza && isPJ(actor) && proezasOf(actor) >= 1 && !recuerdoReq;
   const extraSource = recuerdoReq ? "recuerdo" : (proezaReq ? "proeza" : null);
   const extraDice = extraSource === "recuerdo" ? 2 : (extraSource === "proeza" ? 1 : 0);
   const helpDice = clamp(Math.max(0, Math.floor(Number(opts.ayudaDados) || 0)), 0, 5);
@@ -492,7 +483,7 @@ async function skillCardData(actor, state) {
   if (bonus) rows.push({ label: t("Card.Rows.OtherMods"), value: fmtSigned(bonus) });
 
   const buttons = [];
-  addRerollButton(buttons, state, outcome.outcomeClass);
+  addRerollButton(buttons, state, outcome.outcomeClass, actor);
   addDefectButtons(buttons, actor, state);
 
   const cardData = {
@@ -591,14 +582,16 @@ async function resistanceCardData(actor, state) {
   const bonus = Number(state.opts.bonus) || 0;
   const total = diceSum + bonus;
   const target = state.target;
-  const allowSpecial = !!state.opts.critOpcional && state.rerolled !== "proeza";
+  // La repetició amb proesa impedeix el crític, però no la pífia (regla opcional).
+  const allowCritSpecial = !!state.opts.critOpcional && state.rerolled !== "proeza";
+  const allowPifiaSpecial = !!state.opts.critOpcional;
   const sixes = dice.filter(v => v === 6).length;
   const ones = dice.filter(v => v === 1).length;
   const allOnes = dice.length > 0 && ones === dice.length;
 
   let special = null;
-  if (allowSpecial && sixes >= 2) special = sixes >= 3 ? "crit3" : "crit2";
-  else if (allowSpecial && allOnes && dice.length >= 2) special = dice.length >= 3 ? "pifia3" : "pifia2";
+  if (allowCritSpecial && sixes >= 2) special = sixes >= 3 ? "crit3" : "crit2";
+  else if (allowPifiaSpecial && allOnes && dice.length >= 2) special = dice.length >= 3 ? "pifia3" : "pifia2";
 
   let success;
   if (special === "crit2" || special === "crit3") success = true;
@@ -659,7 +652,7 @@ async function resistanceCardData(actor, state) {
   if (bonus) rows.push({ label: t("Card.Rows.OtherMods"), value: fmtSigned(bonus) });
 
   const buttons = [];
-  addRerollButton(buttons, state, outcomeClass);
+  addRerollButton(buttons, state, outcomeClass, actor);
 
   const cardData = {
     title: label, actorName: actor.name, img: actor.img, total,
@@ -755,7 +748,7 @@ function magicPowerSummary(actor, poder) {
   const bonus = Number(actor.system.attributes[poder.atributo]) || 0;
   const costBase = costeBasePorDC(poder.dificultad);
   return t("Dialog.Magic.PowerSummary", {
-    name: poder.nombre || t("Dialog.Magic.UnnamedPower"), attr, bonus: fmtSigned(bonus),
+    name: esc(poder.nombre || t("Dialog.Magic.UnnamedPower")), attr, bonus: fmtSigned(bonus),
     dc: poder.dificultad, base: costBase, extra: Number(poder.coste_extra) || 0,
     total: costBase + (Number(poder.coste_extra) || 0), poder: Number(actor.system.poder?.value) || 0
   });
@@ -818,6 +811,10 @@ export async function openMagicRoll(actor) {
         if (poder) {
           if (dcInput) dcInput.value = String(Number(poder.dificultad) || 8);
           if (bonInput) bonInput.value = String(Number(actor.system.attributes[poder.atributo]) || 0);
+        } else {
+          // Mode manual: no heretar la DC ni el bonificador de l'últim poder seleccionat
+          if (dcInput) dcInput.value = String(getDC());
+          if (bonInput) bonInput.value = "0";
         }
       };
       sel.addEventListener("change", update);
@@ -868,8 +865,8 @@ export async function rollMagic(actor, opts = {}) {
   const poderAfter = Math.max(0, poderBefore - costTotal);
 
   const baseDice = Number(sys.magia) || 0;
-  const proezaReq = !!opts.proeza && isPJ(actor) && proezasOf(actor) >= 1;
   const recuerdoReq = !!opts.recuerdo && isPJ(actor) && !sys.recuerdo_usado;
+  const proezaReq = !!opts.proeza && isPJ(actor) && proezasOf(actor) >= 1 && !recuerdoReq;
   const extraSource = recuerdoReq ? "recuerdo" : (proezaReq ? "proeza" : null);
   const extraDice = extraSource === "recuerdo" ? 2 : (extraSource === "proeza" ? 1 : 0);
   const penExtra = Math.max(0, Math.floor(Number(opts.penExtra) || 0));
@@ -957,7 +954,7 @@ async function magicCardData(actor, state) {
   if (hit && !state.damageApplied && state.dano > 0 && state.targetId) {
     buttons.push({ action: "applyPowerDamage", label: t("Card.Buttons.ApplyPowerDamage", { dano: state.dano }), icon: "fa-fire", cls: "ys-btn-dmg", title: t("Card.Buttons.ApplyPowerDamageTitle") });
   }
-  addRerollButton(buttons, state, outcome.outcomeClass);
+  addRerollButton(buttons, state, outcome.outcomeClass, actor);
   addDefectButtons(buttons, actor, state);
 
   const title = state.poderName ? `${t("Card.Titles.Magic")} — ${state.poderName}` : t("Card.Titles.Magic");
@@ -1093,7 +1090,7 @@ export function patchCombatInitiative() {
   const proto = foundry.documents.Combat?.prototype ?? Combat.prototype;
   if (!proto) return;
   if (proto._ysystem3Patched) return;
-  proto.rollInitiative = async function (ids, { updateTurn = true } = {}) {
+  proto.rollInitiative = async function (ids, { updateTurn = true, messageOptions = {} } = {}) {
     ids = typeof ids === "string" ? [ids] : ids;
     const updates = [];
     for (const id of ids) {
@@ -1128,7 +1125,7 @@ export function patchCombatInitiative() {
           rows: initiativeRows(die, iniBonus),
           notes, chatActionsHtml: ""
         };
-        await sendCard(actor, cardData);
+        await sendCard(actor, cardData, null, {}, messageOptions);
       }
     }
     if (!updates.length) return this;
@@ -1184,13 +1181,9 @@ function targetArmor(targetActor) {
   return Number(targetActor?.system?.derived?.reduccionArmadura) || 0;
 }
 
-function isFirearmWeapon(arma) {
-  return arma?.ataque === "punteria" && (Number(arma?.dano_base) || 0) >= 7;
-}
-
 function pifiaKindForWeapon(arma) {
   if (arma?.bonif === "media_fue") return "unarmed";
-  if (isFirearmWeapon(arma)) return "jammed";
+  if (armaEsFuego(arma)) return "jammed";
   return "dropped";
 }
 
@@ -1221,7 +1214,7 @@ export async function openAttackRoll(actor, index) {
   const d = actor.system.derived;
   const armorPen = skillKey === "lucha" ? d.penProteccion : 0;
   const fields = [
-    { type: "note", label: t("Dialog.Attack.NoteTarget", { weapon: arma.nombre, attack: armaAtaqueLabel(arma.ataque), target: target.name, defense: targetDefense(target.actor) }) },
+    { type: "note", label: t("Dialog.Attack.NoteTarget", { weapon: esc(arma.nombre), attack: armaAtaqueLabel(arma.ataque), target: esc(target.name), defense: targetDefense(target.actor) }) },
     { type: "note", label: diceSummaryNote(actor, skillKey, armorPen) },
     { type: "note", label: resourcesNote(actor) },
     { type: "checkbox", name: "profesion", label: t("Dialog.IsProfession"), value: false },
@@ -1234,7 +1227,10 @@ export async function openAttackRoll(actor, index) {
   ];
   if (skillKey === "lucha") fields.push({ type: "checkbox", name: "noquear", label: t("Dialog.Attack.Knockout"), value: false });
   if (skillKey === "punteria") {
-    if (arma.automatica) fields.push({ type: "checkbox", name: "rafaga", label: t("Dialog.Attack.Rafaga", { count: Math.max(1, getTargetTokens().length) }), value: false });
+    if (arma.automatica) {
+      fields.push({ type: "checkbox", name: "rafaga", label: t("Dialog.Attack.Rafaga", { count: Math.max(1, getTargetTokens().length) }), value: false });
+      fields.push({ type: "note", label: t("Dialog.Attack.RafagaHint") });
+    }
     fields.push({
       type: "select", name: "cover", label: t("Dialog.Attack.Cover"), value: "0",
       options: COVER_VALUES.map((v, i) => ({ value: String(v), label: t(`Dialog.Attack.Cover_${v}`) }))
@@ -1272,15 +1268,27 @@ export async function rollAttack(actor, index, opts = {}) {
     let targets = getTargetTokens();
     if (!targets.length) { ui.notifications.warn(t("Notifications.SelectTargetAttack")); return null; }
     if (targets.length > 5) { ui.notifications.warn(t("Notifications.RafagaMax")); targets = targets.slice(0, 5); }
+    // Ràfega: cada objectiu és una tirada independent. La proeza es gasta per cada tirada,
+    // per tant cal validar abans que n'hi ha prou per a tots els objectius.
+    if (opts.proeza) {
+      if (!isPJ(actor)) { ui.notifications.warn(t("Dialog.PNJNoProezas")); return null; }
+      const available = proezasOf(actor);
+      if (available < targets.length) {
+        ui.notifications.warn(t("Notifications.RafagaProezaCost", { cost: targets.length, available }));
+        return null;
+      }
+    }
     const ammoRoll = await rollDice(1);
     const die = ammoRoll.dice[0] ?? 1;
     const ammo = { die, empty: die <= 2 };
     const results = [];
-    for (const tgt of targets) {
-      const res = await rollSingleAttack(actor, index, opts, { target: tgt, rafaga: { count: targets.length, ammo } });
+    for (let i = 0; i < targets.length; i++) {
+      const tgt = targets[i];
+      const optsForTarget = i === 0 ? opts : { ...opts, recuerdo: false };
+      const res = await rollSingleAttack(actor, index, optsForTarget, { target: tgt, rafaga: { count: targets.length, ammo } });
       if (res) results.push(res);
     }
-    return { rafaga: true, results };
+    return { rafaga: true, results, proezasGastades: opts.proeza && isPJ(actor) ? targets.length : 0 };
   }
   return rollSingleAttack(actor, index, opts, { target: getTargetToken() });
 }
@@ -1310,8 +1318,8 @@ async function rollSingleAttack(actor, index, opts, { target, rafaga = null } = 
   defense += coverBonus + darknessBonus + rafagaBonus;
 
   const baseDice = Number(sys.skills?.[skillKey]) || 0;
-  const proezaReq = !!opts.proeza && isPJ(actor) && proezasOf(actor) >= 1;
   const recuerdoReq = !!opts.recuerdo && isPJ(actor) && !sys.recuerdo_usado;
+  const proezaReq = !!opts.proeza && isPJ(actor) && proezasOf(actor) >= 1 && !recuerdoReq;
   const extraSource = recuerdoReq ? "recuerdo" : (proezaReq ? "proeza" : null);
   const extraDice = extraSource === "recuerdo" ? 2 : (extraSource === "proeza" ? 1 : 0);
   const helpDice = clamp(Math.max(0, Math.floor(Number(opts.ayudaDados) || 0)), 0, 5);
@@ -1344,7 +1352,7 @@ async function rollSingleAttack(actor, index, opts, { target, rafaga = null } = 
     apuntar, apuntarMult, noquear, pifiaKind: pifiaKindForWeapon(arma),
     conflict: recuerdoReq && !!opts.proeza && isPJ(actor),
     dice, rerolled: null, critProezaGranted: false, convertedCrit: false, convertedProezas: 0,
-    fortRolled: false, fortResult: null, pifiaStatus: null
+    damageApplied: false, fortRolled: false, fortResult: null, pifiaStatus: null
   };
 
   if (proezaReq) await actor.update({ "system.proezas.value": Math.max(0, proezasOf(actor) - 1) });
@@ -1407,6 +1415,8 @@ async function attackCardData(actor, state) {
   if (state.coverBonus) notes.push(t("Card.Notes.Cover", { bonus: fmtSigned(state.coverBonus) }));
   if (state.opts.foscor) notes.push(t("Card.Notes.DarknessAttack"));
   if (state.rafagaCount > 0) notes.push(t("Card.Notes.Rafaga", { count: state.rafagaCount, bonus: state.rafagaCount * 2 }));
+  if (state.rafagaCount > 0 && state.opts.proeza) notes.push(t("Card.Notes.RafagaProeza", { count: state.rafagaCount }));
+  if (state.rafagaCount > 0 && state.opts.recuerdo) notes.push(t("Card.Notes.RafagaRecuerdo"));
   if (state.rafagaAmmo) notes.push(t(state.rafagaAmmo.empty ? "Card.Notes.RafagaAmmoEmpty" : "Card.Notes.RafagaAmmoOk", { die: state.rafagaAmmo.die }));
   if (state.noquear) notes.push(t("Card.Notes.Knockout"));
   if (state.convertedCrit) notes.push(t("Card.Notes.CritConverted", { target: state.targetName, proezas: state.convertedProezas }));
@@ -1445,16 +1455,16 @@ async function attackCardData(actor, state) {
   if (bonus) rows.push({ label: t("Card.Rows.OtherMods"), value: fmtSigned(bonus) });
 
   const buttons = [];
-  if (hits && !state.convertedCrit) {
+  if (hits && !state.convertedCrit && !state.damageApplied) {
     buttons.push({ action: "applyDamage", label: t("Card.Actions.Damage"), icon: "fa-heart-crack", cls: "ys-btn-dmg", title: t("Card.Actions.DamageTitle") });
   }
-  if (outcomeClass === "critico" && state.targetActorUuid && !state.convertedCrit) {
+  if (outcomeClass === "critico" && state.targetActorUuid && !state.convertedCrit && !state.damageApplied) {
     buttons.push({ action: "convertCrit", label: t("Card.Buttons.ConvertCrit"), icon: "fa-shield-halved", cls: "ys-btn-roll", title: t("Card.Buttons.ConvertCritTitle") });
   }
   if (state.noquear && hits && !state.fortRolled) {
     buttons.push({ action: "targetFort2D", label: t("Card.Buttons.TargetFort2D"), icon: "fa-bed", cls: "ys-btn-roll", title: t("Card.Buttons.TargetFort2DTitle") });
   }
-  addRerollButton(buttons, state, outcomeClass);
+  addRerollButton(buttons, state, outcomeClass, actor);
   addDefectButtons(buttons, actor, state);
 
   const cardData = {
@@ -1518,7 +1528,9 @@ export async function openDamageRoll(actor, index, overrides = {}) {
     return null;
   }
   const danoTotal = armaDanoTotal(arma, actor.system.attributes);
-  const maxProezas = maxProezasDano(arma);
+  const maxProezasBase = maxProezasDano(arma);
+  // Només els PJ tenen proeses, i no se'n poden gastar més de les que els queden.
+  const maxProezas = Math.min(maxProezasBase, isPJ(actor) ? proezasOf(actor) : 0);
   const apuntarMult = apuntarMultiplicador(arma);
   const lastApuntar = getLastAttackApuntar(actor, index);
   const noquear = !!overrides.noquear;
@@ -1528,10 +1540,10 @@ export async function openDamageRoll(actor, index, overrides = {}) {
   const defaultCritico = !!overrides.critico;
   const armor = targetArmor(target.actor);
   const fields = [
-    { type: "note", label: t("Dialog.Damage.Note", { weapon: arma.nombre, total: danoTotal, base: arma.dano_base, bonus: armaBonifLabel(arma.bonif), target: target.name, armor: armor ? t("Dialog.Damage.NoteArmor", { armor }) : "" }) },
+    { type: "note", label: t("Dialog.Damage.Note", { weapon: esc(arma.nombre), total: danoTotal, base: arma.dano_base, bonus: armaBonifLabel(arma.bonif), target: esc(target.name), armor: armor ? t("Dialog.Damage.NoteArmor", { armor }) : "" }) },
     ...(noquear ? [{ type: "note", label: t("Dialog.Damage.KnockoutNote") }] : []),
     ...(defaultApuntar > 0 ? [{ type: "note", label: t("Dialog.Damage.LastApuntar", { dice: defaultApuntar, bonus: defaultApuntar * apuntarMult }) }] : []),
-    { type: "number", name: "proezasDano", label: t(maxProezas === 3 ? "Dialog.Damage.ProezasFirearm" : "Dialog.Damage.Proezas", { max: maxProezas }), value: 0, min: 0, max: maxProezas },
+    { type: "number", name: "proezasDano", label: t(maxProezasBase === 3 ? "Dialog.Damage.ProezasFirearm" : "Dialog.Damage.Proezas", { max: maxProezas }), value: 0, min: 0, max: maxProezas, disabled: maxProezas <= 0 },
     ...(noquear ? [] : [{ type: "number", name: "apuntar", label: t(apuntarMult === 2 ? "Dialog.Damage.ApuntarRanged" : "Dialog.Damage.ApuntarMelee"), value: defaultApuntar, min: 0, max: 5 }]),
     { type: "checkbox", name: "critico", label: t("Dialog.Damage.Crit"), value: defaultCritico }
   ];
@@ -1549,12 +1561,23 @@ export async function rollDamage(actor, index, opts = {}) {
 
   const critico = !!opts.critico;
   const noquear = !!opts.noquear;
-  const maxProezas = maxProezasDano(arma);
-  const proezasSolicitadas = Math.max(0, Number(opts.proezasDano) || 0);
-  const proezas = Math.min(proezasSolicitadas, maxProezas);
+  const maxProezasBase = maxProezasDano(arma);
+  const maxProezas = Math.min(maxProezasBase, isPJ(actor) ? proezasOf(actor) : 0);
+  const proezasSolicitadas = Math.max(0, Math.floor(Number(opts.proezasDano) || 0));
+  let proezas = Math.min(proezasSolicitadas, maxProezas);
   const apuntar = noquear ? 0 : clamp(Math.max(0, Number(opts.apuntar) || 0), 0, 5);
   let fixed = armaDanoTotal(arma, actor.system.attributes) * (critico ? 2 : 1);
   if (noquear) fixed = Math.max(1, Math.floor(fixed / 2));
+
+  // Descomptar les proeses gastades en el dany (1D6 explosiu per proesa)
+  if (proezas > 0) {
+    try {
+      await actor.update({ "system.proezas.value": Math.max(0, proezasOf(actor) - proezas) });
+    } catch (err) {
+      console.warn("Ysystem3 | No se pudieron descontar las proezas del daño", err);
+      proezas = 0;
+    }
+  }
 
   let proezasRoll = null, proezasTotal = 0, proezasDice = [];
   if (proezas > 0) {
@@ -1585,7 +1608,7 @@ export async function rollDamage(actor, index, opts = {}) {
 
   const notes = [];
   if (noquear) notes.push(t("Card.Notes.KnockoutDamage"));
-  if (proezasSolicitadas > proezas) notes.push(t("Card.Notes.ProezasCap", { max: maxProezas, applied: proezas }));
+  if (proezasSolicitadas > proezas) notes.push(t("Card.Notes.ProezasCap", { max: maxProezasBase, applied: proezas }));
   if (proezas > 0) notes.push(t("Card.Notes.ProezasExplode", { count: proezas }));
   if (apuntarDados > 0) notes.push(t("Card.Notes.ApuntarDice", { count: apuntarDados }));
   notes.push(t(critico ? "Card.Notes.CritDamage" : "Card.Notes.ArmorReduces"));
@@ -1703,8 +1726,9 @@ async function handleRerollProeza(message) {
   const actor = await resolveActor(state);
   if (!actor) { ui.notifications.warn(t("Notifications.ActorNotFound")); return; }
   if (!canUserModifyActor(actor)) { ui.notifications.warn(t("Notifications.NotOwner")); return; }
+  if (!isPJ(actor)) { ui.notifications.warn(t("Dialog.PNJNoProezas")); return; }
   const built0 = await builderFor(actor, state);
-  if (!rerollAllowed(state, built0.computed.outcome.outcomeClass)) { ui.notifications.warn(t("Notifications.CannotReroll")); return; }
+  if (!rerollAllowed(state, built0.computed.outcome.outcomeClass, actor)) { ui.notifications.warn(t("Notifications.CannotReroll")); return; }
   if (proezasOf(actor) < 1) { ui.notifications.warn(t("Notifications.NoProezas")); return; }
   const indices = await promptRerollDice(state);
   if (!indices) return;
@@ -1718,7 +1742,7 @@ async function handleRerollProeza(message) {
   state.rerolled = "proeza";
   // Una repetición con proeza no puede obtener crítico → nunca concede proeza por crítico
   state.critProezaGranted = false;
-  // En Resistencia, el crítico opcional tampoco se aplica (allowSpecial=false con rerolled==="proeza")
+  // En Resistencia, el crítico opcional tampoco se aplica, pero la pífia opcional sí.
 
   const built = await builderFor(actor, state);
   await applyOutcomeSideEffects(actor, state, built);
@@ -1782,21 +1806,28 @@ async function applyDamageFromMessage(message) {
   const actor = await resolveActor(state);
   if (!actor) { ui.notifications.warn(t("Notifications.ActorNotFound")); return; }
   if (!canUserModifyActor(actor)) { ui.notifications.warn(t("Notifications.NotOwner")); return; }
+  if (state.damageApplied) return;
   const built = await attackCardData(actor, state);
   const oc = built.computed.outcome.outcomeClass;
   if (!(oc === "exito" || oc === "critico")) { ui.notifications.warn(t("Notifications.AttackNotHit")); return; }
-  return openDamageRoll(actor, state.weaponIndex, {
+  const result = await openDamageRoll(actor, state.weaponIndex, {
     critico: oc === "critico",
     apuntar: state.noquear ? 0 : state.apuntar,
     noquear: !!state.noquear,
     targetTokenId: state.targetId
   });
+  if (!result) return null; // diàleg cancel·lat: el botó continua disponible
+  state.damageApplied = true;
+  const builtAfter = await attackCardData(actor, state);
+  await refreshCardMessage(message, builtAfter.cardData, builtAfter.flags);
+  return result;
 }
 
 async function convertCritFromMessage(message) {
   const flags = message.flags?.[SYSTEM_ID];
   const state = flags?.state;
   if (!state || state.kind !== "attack") return;
+  if (state.damageApplied) { ui.notifications.warn(t("Notifications.DamageAlreadyApplied")); return; }
   const actor = await resolveActor(state);
   if (!actor) { ui.notifications.warn(t("Notifications.ActorNotFound")); return; }
   const built0 = await builderFor(actor, state);
@@ -1878,6 +1909,3 @@ export async function handleChatAction(action, message, dataset = {}) {
     default: return false;
   }
 }
-
-/** @deprecated Conservado por compatibilidad: los botones usan handleChatAction. */
-export function registerChatListeners() { /* no-op */ }

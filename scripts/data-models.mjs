@@ -69,7 +69,6 @@ export class YsystemActorData extends foundry.abstract.TypeDataModel {
       situacion_familiar: text(),
       trasfondo: text(),
       equipo: text(),
-      talento: text(),
       notas: text(),
 
       // Armas (fila: nombre, ataque, daño base, bonificador, notas, automática)

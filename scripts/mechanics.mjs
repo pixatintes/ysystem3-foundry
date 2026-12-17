@@ -1,6 +1,6 @@
 // Ysystem3 — mecánicas de sesión, umbrales, pánico, estados, acciones de combate y recursos narrativos
 import { t } from "./i18n.mjs";
-import { clamp, attrAbbr, skillLabel } from "./config.mjs";
+import { clamp, attrAbbr, skillLabel, ARMOR_PENALTY_ATTRS } from "./config.mjs";
 import * as rolls from "./rolls.mjs";
 
 const NOTICE_TEMPLATE = "systems/ysystem3/templates/notice-card.hbs";
@@ -53,7 +53,8 @@ function vitalPathsPresent(obj) {
 }
 
 export function registerHooks() {
-  Hooks.on("preUpdateActor", (actor, data) => {
+  Hooks.on("preUpdateActor", (actor, data, options, userId) => {
+    if (userId && userId !== game.user.id) return;
     if (!actor?.system || !vitalPathsPresent(data)) return;
     // Solo encolar si la actualización realmente cambia algún valor vital (evita desalinear la cola)
     const newSalud = foundry.utils.getProperty(data, "system.salud.value");
@@ -74,10 +75,11 @@ export function registerHooks() {
   });
 
   Hooks.on("updateActor", (actor, changed, options, userId) => {
+    // Ignorar actualitzacions d'altres clients abans de consumir la cua local
+    if (userId !== game.user.id) return;
     if (!actor?.system || !vitalPathsPresent(changed)) return;
     const q = prevQueue.get(actor);
     const prev = q?.shift();
-    if (userId !== game.user.id) return;
     if (!prev) return;
     handleVitalChange(actor, prev).catch(err => console.warn("Ysystem3 | Error al comprobar umbrales", err));
   });
@@ -88,12 +90,17 @@ async function handleVitalChange(actor, prev) {
   const estabNow = Number(actor.system.estabilidad?.value) || 0;
 
   if (prev.saludChanged && prev.salud !== saludNow) {
-    if (saludNow <= 0 && prev.salud > 0) await announceDeath(actor);
-    else if (prev.salud > saludNow) await checkThresholds(actor, "rf", prev.salud, saludNow);
+    if (saludNow <= 0 && prev.salud > 0) {
+      // Mort directa: marcar els llindars travessats sense demanar tirades intermèdies
+      await checkThresholds(actor, "rf", prev.salud, saludNow, { prompts: false });
+      await announceDeath(actor);
+    } else if (prev.salud > saludNow) await checkThresholds(actor, "rf", prev.salud, saludNow);
   }
   if (isPJ(actor) && prev.estabChanged && prev.estabilidad !== estabNow) {
-    if (estabNow <= 0 && prev.estabilidad > 0) await announceMadness(actor);
-    else if (prev.estabilidad > estabNow) await checkThresholds(actor, "rm", prev.estabilidad, estabNow);
+    if (estabNow <= 0 && prev.estabilidad > 0) {
+      await checkThresholds(actor, "rm", prev.estabilidad, estabNow, { prompts: false });
+      await announceMadness(actor);
+    } else if (prev.estabilidad > estabNow) await checkThresholds(actor, "rm", prev.estabilidad, estabNow);
   }
 }
 
@@ -113,7 +120,7 @@ async function announceMadness(actor) {
   }, { notice: "madness" });
 }
 
-async function checkThresholds(actor, kind, prev, now) {
+async function checkThresholds(actor, kind, prev, now, { prompts = true } = {}) {
   const field = kind === "rf" ? "umbrales_rf" : "umbrales_rm";
   const flags = actor.system[field] ?? {};
   const crossed = THRESHOLDS.filter(th => prev >= th && now < th && !flags[`u${th}`]);
@@ -122,6 +129,7 @@ async function checkThresholds(actor, kind, prev, now) {
   const updates = {};
   for (const th of crossed) updates[`system.${field}.u${th}`] = true;
   try { await actor.update(updates); } catch (err) { console.warn("Ysystem3 | No se pudieron marcar los umbrales", err); }
+  if (!prompts) return;
 
   const loss = kind === "rm" ? Math.max(0, prev - now) : 0;
   const lossRange = loss >= 7 ? "7" : (loss === 6 ? "6" : (loss >= 4 ? "4-5" : "1-3"));
@@ -136,7 +144,8 @@ async function postThresholdPrompt(actor, kind, threshold, prev, now, lossRange)
     kind: "thresholdPrompt", actorId: actor.id, actorUuid: actor.uuid,
     rkind: kind, threshold, prev, now, lossRange
   };
-  const diceCount = isRF ? clamp(3 - (actor.system.derived.penSalud || 0), 0, 5) : 3;
+  const penPoder = Number(actor.system.derived.penPoder) || 0;
+  const diceCount = clamp(3 - (isRF ? (actor.system.derived.penSalud || 0) : 0) - penPoder, 0, 5);
   const target = isRF ? actor.system.derived.resFisica : actor.system.derived.resMental;
   const btn = chatButtons([{
     action: "rollThreshold", label: t(isRF ? "Prompts.RollRF" : "Prompts.RollRM"), icon: "fa-dice", cls: "ys-btn-roll",
@@ -168,6 +177,7 @@ async function handleThresholdRoll(message) {
 /* ========================================================================== */
 
 export async function startSession(actor) {
+  if (!game.user.isGM) { ui.notifications.warn(t("Notifications.GMOnly")); return; }
   const ok = await foundry.applications.api.DialogV2.confirm({
     window: { title: t("Session.ConfirmTitle") },
     content: `<p class="ys-dialog-note">${esc(t("Session.ConfirmBody", { actor: actor.name, max: actor.system.derived.proezasMax }))}</p>`,
@@ -250,7 +260,37 @@ export async function endTurn(actor) {
   ui.notifications.info(t("Notifications.EndTurnDone", { actor: actor.name }));
 }
 
+function actorDisposition(actor) {
+  try {
+    const active = actor?.getActiveTokens?.(false, true)?.[0];
+    const disp = active?.disposition ?? active?.document?.disposition ?? actor?.token?.document?.disposition ?? actor?.token?.disposition ?? actor?.prototypeToken?.disposition;
+    return disp === undefined || disp === null ? null : Number(disp);
+  } catch { return null; }
+}
+
+function tokenDisposition(token) {
+  const disp = token?.document?.disposition ?? token?.disposition;
+  return disp === undefined || disp === null ? null : Number(disp);
+}
+
+/** Els PJ i els PNJ aliats (amics) no es poden ajudar entre si si són de bàndols contraris. */
+function isAllyTarget(actor, targetToken) {
+  const selfDisp = actorDisposition(actor);
+  const targetDisp = tokenDisposition(targetToken);
+  if (selfDisp === null || targetDisp === null) return true;
+  const HOSTILE = CONST.TOKEN_DISPOSITIONS?.HOSTILE ?? -1;
+  const FRIENDLY = CONST.TOKEN_DISPOSITIONS?.FRIENDLY ?? 1;
+  return !((selfDisp === FRIENDLY && targetDisp === HOSTILE) || (selfDisp === HOSTILE && targetDisp === FRIENDLY));
+}
+
 export async function helpAgility(actor) {
+  const targetToken = rolls.getTargetToken();
+  const pickedActor = targetToken?.actor ?? null;
+  const picksOther = !!pickedActor && pickedActor.id !== actor.id;
+  if (picksOther && !isAllyTarget(actor, targetToken)) {
+    ui.notifications.warn(t("Combat.AgiHelpNotAlly"));
+    return;
+  }
   const content = `<div class="ys-dialog">
     <p class="ys-dialog-note">${esc(t("Combat.AgiHelpDialogNote"))}</p>
     <div class="form-group ys-dialog-field"><label>${esc(t("Combat.AgiHelpDiceLabel"))}</label><select name="dice"><option value="1">1D</option><option value="2">2D</option></select></div>
@@ -275,9 +315,8 @@ export async function helpAgility(actor) {
   const own = Number(actor.system.bonos_temp?.agi) || 0;
   await actor.update({ "system.bonos_temp.agi": own - total });
 
-  // Sumar al aliado seleccionado si se puede modificar
-  const targetToken = rolls.getTargetToken();
-  const allyActor = targetToken?.actor && targetToken.actor.id !== actor.id ? targetToken.actor : null;
+  // Sumar a l'alià seleccionat si es pot modificar
+  const allyActor = picksOther ? pickedActor : null;
   const allyName = allyActor?.name ?? "";
   let allyApplied = false;
   if (allyActor && (allyActor.isOwner || game.user.isGM)) {
@@ -419,7 +458,7 @@ export async function toggleSurprised(actor) {
 
 async function openSimpleCombatDialog({ actor, title, targetName, dc, dcLabel, attrKey, skillKey, onRoll }) {
   const sys = actor.system; const d = sys.derived;
-  const armorPen = ["des", "fue"].includes(attrKey) ? d.penProteccion : 0;
+  const armorPen = ARMOR_PENALTY_ATTRS.has(attrKey) ? d.penProteccion : 0;
   let note = t("Dialog.Skill.NoteBase", {
     label: dcLabel, attr: attrAbbr(attrKey), dice: Number(sys.skills?.[skillKey]) || 0,
     value: `${Number(sys.attributes[attrKey]) >= 0 ? "+" : "−"}${Math.abs(Number(sys.attributes[attrKey]) || 0)}`
@@ -500,11 +539,11 @@ export async function freeSelf(actor) {
 async function resolveSimpleRoll(actor, skillKey, attrKey, opts, dc) {
   const sys = actor.system; const d = sys.derived;
   const baseDice = Number(sys.skills?.[skillKey]) || 0;
-  const proezaReq = !!opts.proeza && isPJ(actor) && proezasOf(actor) >= 1;
   const recuerdoReq = !!opts.recuerdo && isPJ(actor) && !sys.recuerdo_usado;
+  const proezaReq = !!opts.proeza && isPJ(actor) && proezasOf(actor) >= 1 && !recuerdoReq;
   const extraSource = recuerdoReq ? "recuerdo" : (proezaReq ? "proeza" : null);
   const extraDice = extraSource === "recuerdo" ? 2 : (extraSource === "proeza" ? 1 : 0);
-  const armorPen = ["des", "fue"].includes(attrKey) ? d.penProteccion : 0;
+  const armorPen = ARMOR_PENALTY_ATTRS.has(attrKey) ? d.penProteccion : 0;
   const penExtra = Math.max(0, Math.floor(Number(opts.penExtra) || 0));
   const penSalud = d.penSalud; const penPoder = d.penPoder || 0;
   const rawDice = baseDice + extraDice - penSalud - armorPen - penExtra - penPoder;

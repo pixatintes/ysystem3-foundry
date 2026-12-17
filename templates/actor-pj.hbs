@@ -116,7 +116,9 @@
       <div class="ys-panel ys-panel-session">
         <h3 class="ys-panel-title">{{ysT "Sheet.SessionPanelTitle"}}
           <button type="button" class="ys-btn ys-btn-small ys-btn-roll" data-action="spendGuion" title="{{ysT 'Sheet.SpendGuionTitle'}}" {{#if system.guion_usado}}disabled{{/if}}><i class="fa-solid fa-feather-pointed"></i> {{ysT "Sheet.SpendGuion"}}</button>
+          {{#if isGM}}
           <button type="button" class="ys-btn ys-btn-small" data-action="startSession" title="{{ysT 'Sheet.StartSessionTitle'}}"><i class="fa-solid fa-rotate"></i> {{ysT "Sheet.StartSession"}}</button>
+          {{/if}}
         </h3>
         <div class="ys-session-grid">
           <div class="ys-session-item">
@@ -132,8 +134,8 @@
           <label class="ys-check" title="{{ysT 'Sheet.GuionUsedTitle'}}">
             <input type="checkbox" name="system.guion_usado" {{checked system.guion_usado}}/> {{ysT "Sheet.GuionUsed"}}
           </label>
-          <label class="ys-check" title="{{ysT 'Sheet.DefeatLleuUsedTitle'}}">
-            <input type="checkbox" name="system.defecto_leve_usado" {{checked system.defecto_leve_usado}}/> {{ysT "Sheet.DefeatLleuUsed"}}
+          <label class="ys-check" title="{{ysT 'Sheet.DefectLleuUsedTitle'}}">
+            <input type="checkbox" name="system.defecto_leve_usado" {{checked system.defecto_leve_usado}}/> {{ysT "Sheet.DefectLleuUsed"}}
           </label>
           <button type="button" class="ys-btn" data-action="recalcMax" title="{{ysT 'Sheet.RecalcMaxTitle'}}">
             <i class="fa-solid fa-calculator"></i> {{ysT "Sheet.RecalcMax"}}

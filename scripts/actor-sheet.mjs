@@ -100,11 +100,9 @@ export class YsystemActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) 
 
     context.actor = actor;
     context.system = system;
-    context.isPNJ = isPNJ;
     context.isPJ = !isPNJ;
     context.isGM = game.user.isGM;
     context.surprised = !!actor.statuses?.has?.("ys-sorprendido");
-    context.immobilized = !!actor.statuses?.has?.("ys-inmovilizado");
 
     context.attrs = Object.values(ATTRIBUTES).map(a => ({
       key: a.key, label: attrLabel(a.key), abbr: attrAbbr(a.key), value: system.attributes[a.key]

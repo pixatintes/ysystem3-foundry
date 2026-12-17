@@ -36,10 +36,18 @@ function migrateExistingActorsPower() {
   return Promise.all(pending);
 }
 
+let chatRouterBound = false;
+
+/** Router unificat de les accions dels botons de xat (targetes de tirada + avisos). */
+async function dispatchChatAction(action, message, dataset = {}) {
+  const handled = await rolls.handleChatAction(action, message, dataset);
+  if (!handled) await mechanics.handleChatAction(action, message, dataset);
+  return handled;
+}
+
 function registerChatClickRouter() {
-  let bound = false;
-  if (bound) return;
-  bound = true;
+  if (chatRouterBound) return;
+  chatRouterBound = true;
   document.addEventListener("click", async (event) => {
     const btn = event.target?.closest?.("[data-ys-action]");
     if (!btn) return;
@@ -51,8 +59,7 @@ function registerChatClickRouter() {
     const message = messageId ? game.messages?.get(messageId) : null;
     if (!message) { ui.notifications.warn(i18n.t("Notifications.MessageNotFound")); return; }
     try {
-      const handled = await rolls.handleChatAction(action, message, btn.dataset);
-      if (!handled) await mechanics.handleChatAction(action, message, btn.dataset);
+      await dispatchChatAction(action, message, btn.dataset);
     } catch (err) {
       console.error("Ysystem3 | Error al procesar la acción del chat", err);
       ui.notifications.error(String(err?.message ?? err));
@@ -109,11 +116,11 @@ Hooks.once("init", () => {
     }
   });
 
-  // Ajuste: Dificultad base (DC)
+  // Ajuste: Dificultad base (DC) — por cliente, para que cada usuario recuerde la última que usó
   game.settings.register(SYSTEM_ID, "dc", {
     name: "YSYSTEM3.Settings.DC.Name",
     hint: "YSYSTEM3.Settings.DC.Hint",
-    scope: "world",
+    scope: "client",
     config: true,
     type: Number,
     default: 10
@@ -154,7 +161,7 @@ Hooks.once("ready", () => {
     rollDamage: rolls.rollDamage,
     openDamageRollFromChat: rolls.openDamageRollFromChat,
     rollInitiativeRoll: rolls.rollInitiativeRoll,
-    handleChatAction: rolls.handleChatAction,
+    handleChatAction: dispatchChatAction,
     getDC: rolls.getDC,
     saveDC: rolls.saveDC,
     getLanguage: i18n.getLanguage,

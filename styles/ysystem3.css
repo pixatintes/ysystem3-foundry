@@ -109,7 +109,6 @@
 .ys-span2 { grid-column: span 2; }
 .ys-span3 { grid-column: span 3; }
 .ys-span4 { grid-column: span 4; }
-.ys-wide { grid-column: 1 / -1; }
 
 .ys-head-vitals {
   flex: 0 0 auto;
@@ -493,6 +492,7 @@
   border-bottom: 1px solid rgba(201, 162, 39, 0.35);
 }
 .ys-chat-card .ys-chat-actor-img { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--ysc-accent); object-fit: cover; }
+.ys-chat-card .ys-chat-headtext { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .ys-chat-card .ys-chat-title { margin: 0; font-size: 14px; font-weight: 700; color: #e2c35a; border: none; }
 .ys-chat-card .ys-chat-actor { font-size: 11px; color: #a89f8c; }
 .ys-chat-card .ys-chat-dice {
@@ -555,15 +555,6 @@
 .ys-chat-card .ys-chat-notes { margin: 0; padding: 5px 10px 8px 24px; border-top: 1px solid rgba(255, 255, 255, 0.07); font-size: 11px; color: #b9af9c; }
 .ys-chat-card .ys-chat-notes li { margin: 1px 0; }
 .ys-chat-card .ys-chat-actions { display: flex; justify-content: center; padding: 6px 10px 9px; border-top: 1px solid rgba(255, 255, 255, 0.07); }
-.ys-chat-card .ys-chat-damage-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  width: 100%; padding: 5px 10px; margin: 0;
-  border: 1px solid #b5533c; border-radius: 5px;
-  background: linear-gradient(180deg, #6a2f22, #47201a);
-  color: #ffe3d2; font-size: 13px; font-weight: 700; cursor: pointer;
-  text-transform: uppercase; letter-spacing: 0.04em;
-}
-.ys-chat-card .ys-chat-damage-btn:hover { border-color: #ff9d78; color: #fff; box-shadow: 0 0 8px rgba(224, 138, 90, 0.35); }
 
 /* ==========================================================================
    V1.1.0 — umbrales, acciones de combate, bonus temporales, magia, talentos
@@ -583,6 +574,7 @@
 .ys-badge-poder { border-color: #7d5aa6; color: #d9c2f5; background: rgba(80, 40, 120, 0.35); }
 
 .ys-combat-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.ys-sheet .ys-btn-iniciativa { white-space: nowrap; }
 .ys-sheet .ys-btn-gm { border-color: #7c5a2a; background: linear-gradient(180deg, #3c3220, #2a2418); color: #ecd9ac; }
 .ys-sheet .ys-btn-gm:hover { border-color: var(--ys-gold-soft); color: #fff; }
 .ys-sheet .ys-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }

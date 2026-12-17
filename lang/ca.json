@@ -43,7 +43,9 @@
       "RerollSelectOne": "Selecciona almenys un dau per repetir.",
       "SessionReset": "Recursos de sessió reiniciats per a {actor}.",
       "SurprisedOn": "{actor} marcat com a sorprès (Defensa a la meitat; no actua el 1r torn).",
-      "SurprisedOff": "S'ha llevat l'estat sorprès a {actor}."
+      "SurprisedOff": "S'ha llevat l'estat sorprès a {actor}.",
+      "DamageAlreadyApplied": "Aquest atac ja ha aplicat el dany; no es pot convertir el crític després.",
+      "RafagaProezaCost": "Ràfega: la proeza es gasta per cada objectiu; calen {cost} proeses i només en tens {available}."
     },
     "Errors": {
       "WeaponNotFound": "Arma no trobada"
@@ -140,7 +142,6 @@
       "impacto": "IMPACTE",
       "falloAtaque": "FALL",
       "criticoAtaque": "¡CRÍTIC! (impacta: dany fix ×2 i ignora armadura)",
-      "pifiaAtaque": "PÍFIA (fall: arma caiguda o encasquetada)",
       "supera": "SUPERA",
       "fallaRes": "FALLA",
       "dano": "DANY APLICAT",
@@ -290,8 +291,6 @@
       "NoPowers": "Sense poders. Prem «Afegir poder».",
       "EquipmentTitle": "Equip i pertinences",
       "EquipmentPlaceholder": "Objectes que porta a sobre i equip de viatge...",
-      "TalentsTitle": "Talents",
-      "TalentsPlaceholder": "Talents del personatge (PJ pregenerats)...",
       "BackgroundTitle": "Rerefons i historial",
       "BackgroundPlaceholder": "Historial del personatge...",
       "PNJ": {
@@ -310,16 +309,14 @@
         "NotesTitle": "Descripció i notes",
         "NotesPlaceholder": "Descripció, tàctiques, equip..."
       },
-      "DefeatLleuUsed": "Defecte lleu usat (1/sessió)",
-      "DefeatLleuUsedTitle": "Marca-ho si el DJ ja ha activat el teu defecte lleu aquesta sessió (1/sessió)",
       "DefendFull": "Defensar-se completament",
-      "DefendFullTitle": "Tira 1D i suma-ho a la Defensa aquest torn; renuncia a atacar i puja una posició d'iniciativa al torn següent",
+      "DefendFullTitle": "Tira 1D i suma-ho a la Defensa aquest torn; renuncia a atacar. Al torn següent guanyes una posició d'iniciativa: recorda-ho al Combat Tracker",
       "EndTurn": "Final de torn",
       "EndTurnTitle": "Neteja els bonus temporals (proeses, ajuda amb Agilitat, defensa completa…)",
-      "FleeCombat": "Huir",
+      "FleeCombat": "Fugir",
       "FleeCombatTitle": "Anuncia al xat que fuges del combat (provoca un atac d'oportunitat)",
-      "FreeSelf": "Zafarse",
-      "FreeSelfTitle": "Fuerza bruta contra l'Agilitat de l'oponent +3 (cal un objectiu seleccionat)",
+      "FreeSelf": "Zafar-se",
+      "FreeSelfTitle": "Força bruta contra l'Agilitat de l'oponent +3 (cal un objectiu seleccionat)",
       "HelpAgility": "Ajudar amb Agilitat",
       "HelpAgilityTitle": "Tira 1D o 2D: resta'ls de la teva Agilitat i suma'ls a l'Agilitat d'un aliat aquest torn",
       "Immobilize": "Immobilitzar",
@@ -352,7 +349,9 @@
       "ThresholdsRFTitle": "Llindars de Resistència Física (16, 11, 7, 4, 2): es marquen en creuar-los per primera vegada a la sessió; en creuar-los cal tirar RF",
       "ThresholdsRM": "Llindars RM",
       "ThresholdsRMTitle": "Llindars de Resistència Mental (16, 11, 7, 4, 2): es marquen en creuar-los per primera vegada a la sessió; en creuar-los cal tirar RM",
-      "WeaponAutomaticTitle": "Arma automàtica: permet disparar ràfegues (Punteria)"
+      "WeaponAutomaticTitle": "Arma automàtica: permet disparar ràfegues (Punteria)",
+      "DefectLleuUsed": "Defecte lleu usat (1/sessió)",
+      "DefectLleuUsedTitle": "Marca-ho si el DJ ja ha activat el teu defecte lleu aquesta sessió (1/sessió)"
     },
     "Dialog": {
       "Roll": "Tirar",
@@ -360,7 +359,6 @@
       "ApplyDamage": "Aplicar dany",
       "DC": "Dificultat (DC)",
       "IsProfession": "És de professió? (+3)",
-      "Helpers": "Ajudants (×2; màx. +10)",
       "SpendProeza": "Gastar proesa: +1D",
       "SpendProezaNoCrit": "Gastar proesa: +1D (no anul·la crítics)",
       "Recuerdo": "Record quan…: +2D (1/sessió)",
@@ -424,7 +422,8 @@
         "Cover_12": "Tres quarts resguardat (+12)",
         "Darkness": "Foscor (+5 a la Defensa efectiva de l'objectiu)",
         "Knockout": "Noquejar (requereix 1D d'apuntar; cos a cos)",
-        "Rafaga": "Ràfega (dispara a tots els objectius seleccionats: {count})"
+        "Rafaga": "Ràfega (dispara a tots els objectius seleccionats: {count})",
+        "RafagaHint": "Ràfega: cada objectiu fa una tirada independent. La proeza es gasta per cada objectiu i el Recuerdo quan… només s'aplica a la primera tirada."
       },
       "Damage": {
         "Title": "Dany de {weapon}",
@@ -514,7 +513,6 @@
         "RecuerdoBonusNote": "Record quan…: +2D.",
         "ResistFisicaFail": "Si falla: cau inconscient.",
         "ResistMentalFail": "Si falla: crisi de bogeria temporal.",
-        "PowerCost": "Cost de Poder: {cost} punts (més el cost extraordinari del poder, si en té).",
         "Initiative": "1D6 ({die}) + Iniciativa {bonus} (DES + INT).",
         "InitiativeSix": "¡6 al dau! Acció extra a l'inici del primer torn (només el personatge amb més iniciativa dels que van treure 6).",
         "InitiativeSixShort": "¡6 al dau! Acció extra a l'inici del primer torn.",
@@ -536,7 +534,6 @@
         "CrisisDuration": "Durada de la crisi de bogeria temporal: {roll} {unit}.",
         "CritConverted": "Crític convertit en fallada simple: {target} gasta totes les seves proeses ({proezas}).",
         "CritProeza": "Crític: {actor} guanya +1 proesa.",
-        "CritProezaShort": "+1 proesa",
         "DarknessAttack": "Foscor: +5 a la Defensa efectiva de l'objectiu.",
         "DarknessSkill": "Foscor: DC efectiva {dc} ({delta}).",
         "HelpDice": "Ajuda: {dice}D prestats per altres PJ (cada ajudant tira amb 1D menys).",
@@ -572,7 +569,9 @@
         "ResistFisicaSuccess": "Supera la Resistència Física.",
         "ResistMentalSuccess": "Supera la Resistència Mental.",
         "TargetImmobilized": "Objectiu immobilitzat: Defensa a la meitat ({halved} en lloc de {value}).",
-        "TargetSurprised": "Objectiu sorprès: Defensa a la meitat ({halved} en lloc de {value})."
+        "TargetSurprised": "Objectiu sorprès: Defensa a la meitat ({halved} en lloc de {value}).",
+        "RafagaProeza": "Ràfega: s'ha descomptat 1 proesa per aquesta tirada (1 per objectiu; {count} en total).",
+        "RafagaRecuerdo": "Ràfega: el Recuerdo quan… només s'aplica a la primera tirada (aquesta)."
       },
       "Buttons": {
         "ApplyPowerDamage": "Aplicar dany ({dano})",
@@ -617,7 +616,7 @@
       "AppliedGrave": "Defecte greu activat: tirada repetida amb −1D i +1 proesa per a {actor}.",
       "AppliedLeve": "Defecte lleu activat: tirada repetida (1/sessió) per a {actor}.",
       "ConfirmGrave": "Defecte greu de {actor}: «{defect}». Es repetirà la tirada amb 1D menys i {actor} rebrà 1 proesa (els crítics de la tirada original s'anul·len).",
-      "ConfirmLeve": "Defecte lleu de {actor}: «{defect}». Es repetirà la tirada amb els mateixos daus, sense proesa (els crítics de la tirada original s'anul·len). Només 1 vegada per sessió.",
+      "ConfirmLeve": "Defecte lleu de {actor}: «{defect}». Es repetirà la tirada amb el mateix nombre de daus (mateixes condicions), sense proesa (els crítics de la tirada original s'anul·len). Només 1 vegada per sessió.",
       "LeveAlready": "El defecte lleu de {actor} ja s'ha usat aquesta sessió.",
       "NoDefect": "(sense defecte definit)",
       "TitleGrave": "Activar defecte greu — {actor}",
@@ -647,7 +646,7 @@
       "Units_days": "dies",
       "Units_weeks": "setmanes",
       "PanicAnnounce": "Anunciar tirada de pànic",
-      "PanicDialogNote": "Anuncia una tirada de pànic per a {actor}. Els jugadors podran apujar l'Aplom amb proeses (+3 per proesa) o Recursos abans que el DJ premi «Tirar pànic».",
+      "PanicDialogNote": "Anuncia una tirada de pànic per a {actor}. Els jugadors poden apujar l'Aplom amb proeses (+3 per proesa, des de la fitxa) abans que el DJ premi «Tirar pànic».",
       "PanicLose": "Pèrdua d'Estabilitat: −{loss} punts.",
       "PanicSafe": "L'Aplom supera la tirada: no perd Estabilitat.",
       "PanicMode": "Mode",
@@ -681,19 +680,20 @@
       "DefendTitle": "Defensa completa",
       "FleeBody": "{actor} fuig del combat: provoca un atac d'oportunitat de l'oponent.",
       "FleeNote": "Només es pot fer un atac d'oportunitat per torn; si escau, el DJ pot iniciar una persecució.",
-      "FleeTitle": "Huir",
-      "FreeBody": "{actor} intenta zafarse de {target}: Fuerza bruta contra Agilitat de l'oponent +3 (DC {dc}).",
+      "FleeTitle": "Fugir",
+      "FreeBody": "{actor} intenta zafar-se de {target}: Força bruta contra Agilitat de l'oponent +3 (DC {dc}).",
       "FreeFail": "{actor} no aconsegueix zafarse de {target}.",
       "FreeStatusRemoveManually": "No s'ha pogut llevar l'estat Immobilitzat automàticament; lleva'l manualment.",
       "FreeStatusRemoved": "S'ha llevat l'estat Immobilitzat.",
-      "FreeSuccess": "{actor} es zafa de {target}! No pot ser immobilitzat de nou pel mateix enemic en aquest torn ni el següent.",
-      "FreeTitle": "Zafarse",
+      "FreeSuccess": "{actor} es zafa de {target}! No pot ser immobilitzat de nou pel mateix enemic en aquest torn ni el següent (si escau, recorda-ho al Combat Tracker).",
+      "FreeTitle": "Zafar-se",
       "FuerzaBrutaLabel": "Força bruta (FUE)",
       "ImmobilizeBody": "{actor} intenta immobilitzar {target}: Lluita contra Agilitat de l'objectiu +3 (DC {dc}).",
       "ImmobilizeFail": "No aconsegueix immobilitzar {target}.",
-      "ImmobilizeSuccess": "{target} queda immobilitzat: Agilitat/2 i només pot intentar Zafarse. Es pot desplaçar 1 m per torn.",
+      "ImmobilizeSuccess": "{target} queda immobilitzat: Agilitat/2 i només pot intentar Zafar-se. Es pot desplaçar 1 m per torn.",
       "ImmobilizeTitle": "Immobilitzar",
-      "LluitaLabel": "Lluita (DES)"
+      "LluitaLabel": "Lluita (DES)",
+      "AgiHelpNotAlly": "El token seleccionat no és un aliat; tria'n un altre o no seleccionis cap objectiu."
     },
     "Talentos": {
       "Category": "Categoria",
@@ -715,7 +715,7 @@
       "OnlyTalents": "Només es poden arrossegar objectes de tipus «Talent» a la fitxa.",
       "Remove": "Eliminar talent",
       "SheetName": "Fitxa de talent",
-      "Title": "Talentos",
+      "Title": "Talents",
       "TypeLabel": "Talent"
     }
   }

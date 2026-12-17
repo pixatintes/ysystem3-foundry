@@ -113,7 +113,6 @@ export function parseAge(edad) {
  */
 export function saludPenalty(saludValue) {
   const v = Number(saludValue) || 0;
-  if (v <= 0) return 0;
   if (v < 4) return 3;
   if (v < 7) return 2;
   if (v < 11) return 1;
