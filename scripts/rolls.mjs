@@ -826,7 +826,11 @@ export async function openMagicRoll(actor) {
     dc: opts.dc, bonusAtributo: opts.bonusAtributo,
     poderIndex: opts.poder !== undefined ? Number(opts.poder) : -1,
     victimPassive: opts.victimPassive ?? opts.victimPassiveNum ?? 0,
-    proeza: opts.proeza, recuerdo: opts.recuerdo, penExtra: opts.penExtra, bonus: opts.bonus
+    proeza: opts.proeza, recuerdo: opts.recuerdo, penExtra: opts.penExtra, bonus: opts.bonus,
+    // Capturar el mode i l'objectiu del diàleg perquè la tirada no depengui d'un canvi de selecció posterior
+    manualTarget: !targetActor,
+    targetId: targetActor ? (targetToken?.id ?? null) : null,
+    targetActorUuid: targetActor?.uuid ?? null
   };
   return rollMagic(actor, out);
 }
@@ -843,9 +847,21 @@ export async function rollMagic(actor, opts = {}) {
     ? Number(opts.bonusAtributo) || 0
     : (poder ? Number(sys.attributes[poder.atributo]) || 0 : 0);
 
-  // Valor pasivo de la víctima
-  const targetToken = getTargetToken();
-  const targetActor = targetToken?.actor ?? null;
+  // Valor pasiu de la víctima. Respectar el mode capturat pel diàleg (manual o token concret)
+  // en lloc de reconsultar la selecció actual de l'escena.
+  const explicitManual = opts.manualTarget === true;
+  const explicitTarget = opts.manualTarget === false && !!(opts.targetId || opts.targetActorUuid);
+  let targetToken = null;
+  let targetActor = null;
+  if (!explicitManual) {
+    if (explicitTarget) {
+      targetToken = opts.targetId ? resolveTargetToken(opts.targetId) : null;
+      targetActor = targetToken?.actor ?? (opts.targetActorUuid ? await resolveActorByUuid(opts.targetActorUuid) : null);
+    } else {
+      targetToken = getTargetToken();
+      targetActor = targetToken?.actor ?? null;
+    }
+  }
   let passiveValue = 0; let passiveLabel = ""; let passiveKey = "none";
   const vp = opts.victimPassive;
   if (typeof vp === "string" && ["agi", "aplomo", "perspicacia"].includes(vp)) {
@@ -885,7 +901,9 @@ export async function rollMagic(actor, opts = {}) {
     dc, effectiveDc, victimPassive: { key: passiveKey, value: passiveValue, label: passiveLabel },
     costBase, costExtra, costTotal, poderBefore, poderAfter,
     dano: poder ? Number(poder.dano) || 0 : 0,
-    targetId: targetToken?.id ?? null, targetActorUuid: targetActor?.uuid ?? null, targetName: targetToken?.name ?? null,
+    targetId: explicitManual ? null : (targetToken?.id ?? (explicitTarget ? (opts.targetId ?? null) : null)),
+    targetActorUuid: explicitManual ? null : (targetActor?.uuid ?? (explicitTarget ? (opts.targetActorUuid ?? null) : null)),
+    targetName: explicitManual ? null : (targetToken?.name ?? null),
     rawDice, baseDice, extraDice, extraSource, penSalud, penExtra, penPoder,
     conflict: recuerdoReq && !!opts.proeza && isPJ(actor),
     dice, rerolled: null, critProezaGranted: false, damageApplied: false
@@ -919,6 +937,8 @@ async function magicCardData(actor, state) {
   const bonus = Number(state.opts.bonus) || 0;
   const total = diceSum + attrBonus + bonus;
   const outcome = outcomeData({ dice, total, dc: state.effectiveDc, allowCrit });
+  // Compatibilitat amb targetes antigues que no tenien victimPassive desat a l'estat
+  const victimPassive = state.victimPassive ?? { key: "none", value: 0, label: "" };
 
   const notes = [];
   notes.push(t("Card.Notes.PowerCostDetail", { total: state.costTotal, base: state.costBase, extra: state.costExtra, remaining: state.poderAfter }));
@@ -928,7 +948,7 @@ async function magicCardData(actor, state) {
   if (state.rawDice < 0) notes.push(t("Card.Notes.ZeroDice"));
   if (outcome.isPifia) notes.push(t("Card.Notes.PifiaSkill"));
   if (outcome.isCrit) notes.push(t("Card.Notes.CritSkill"));
-  if (state.victimPassive.value > state.dc) notes.push(t("Card.Notes.MagicEffectiveDC", { eff: state.effectiveDc, dc: state.dc, label: state.victimPassive.label, value: state.victimPassive.value }));
+  if (victimPassive.value > state.dc) notes.push(t("Card.Notes.MagicEffectiveDC", { eff: state.effectiveDc, dc: state.dc, label: victimPassive.label, value: victimPassive.value }));
   appendRerollNotes(notes, actor, state);
   if (state.critProezaGranted) notes.push(t("Card.Notes.CritProeza", { actor: actor.name }));
   const pens = [];
@@ -945,8 +965,8 @@ async function magicCardData(actor, state) {
   if (state.poderIndex >= 0) rows.push({ label: t("Card.Rows.Power"), value: state.poderName || "—" });
   if (bonus) rows.push({ label: t("Card.Rows.OtherMods"), value: fmtSigned(bonus) });
 
-  const dcLabel = state.victimPassive.value > state.dc
-    ? t("Card.Labels.EffectiveDC", { eff: state.effectiveDc, dc: state.dc, label: state.victimPassive.label, value: state.victimPassive.value })
+  const dcLabel = victimPassive.value > state.dc
+    ? t("Card.Labels.EffectiveDC", { eff: state.effectiveDc, dc: state.dc, label: victimPassive.label, value: victimPassive.value })
     : `DC ${state.dc}`;
 
   const buttons = [];
@@ -1000,8 +1020,8 @@ async function applyPowerDamageFromMessage(message) {
     }, { notice: "powerDamage" });
     return;
   }
-  const target = resolveTargetToken(state.targetId) ?? (await resolveActorByUuid(state.targetActorUuid))?.token?.object ?? null;
-  const targetActor = target?.actor ?? await resolveActorByUuid(state.targetActorUuid);
+  const target = state.targetId ? resolveTargetToken(state.targetId) : null;
+  const targetActor = target?.actor ?? (state.targetActorUuid ? await resolveActorByUuid(state.targetActorUuid) : null);
   if (!targetActor) { ui.notifications.warn(t("Notifications.SelectTargetDamage")); return; }
   const hasSalud = targetActor.system?.salud && typeof targetActor.system.salud.value === "number";
   if (!hasSalud) { ui.notifications.warn(t("Card.Notes.NoHealthTarget", { target: targetActor.name })); return; }
@@ -1186,6 +1206,8 @@ function resolveTargetToken(preferredTokenId) {
     if (doc?.actor) return doc;
     const placeable = canvas?.tokens?.get?.(preferredTokenId);
     if (placeable?.actor) return placeable;
+    // Si es demana un token concret i ja no existeix, no redirigir silenciosament cap al target actual
+    return null;
   }
   return getTargetToken();
 }
@@ -1241,7 +1263,7 @@ export async function openAttackRoll(actor, index) {
     { type: "note", label: resourcesNote(actor) }
   );
   if (!hasTarget) {
-    fields.push({ type: "number", name: "manualDefense", label: t("Dialog.Attack.ManualDefense"), value: getDC(), min: 0 });
+    fields.push({ type: "number", name: "manualDefense", label: t("Dialog.Attack.ManualDefense"), value: getDC(), min: 1 });
   }
   fields.push(
     { type: "checkbox", name: "profesion", label: t("Dialog.IsProfession"), value: false },
@@ -1282,7 +1304,12 @@ export async function openAttackRoll(actor, index) {
     }
   });
   if (!opts) return null;
-  return rollAttack(actor, index, opts);
+  if (hasTarget) {
+    const targetId = target.document?.id ?? target.id;
+    // Capturar l'objectiu del diàleg perquè un canvi de selecció posterior no alteri la tirada
+    return rollAttack(actor, index, { ...opts, manualTarget: false, targetId });
+  }
+  return rollAttack(actor, index, { ...opts, manualTarget: true, targetId: null });
 }
 
 export async function rollAttack(actor, index, opts = {}) {
@@ -1316,7 +1343,12 @@ export async function rollAttack(actor, index, opts = {}) {
     }
     return { rafaga: true, results, proezasGastades: opts.proeza && isPJ(actor) ? targets.length : 0 };
   }
-  return rollSingleAttack(actor, index, opts, { target: getTargetToken() });
+  // Respectar el mode capturat pel diàleg: manual, token concret o selecció actual (crides API)
+  let target = null;
+  if (opts.manualTarget !== true) {
+    target = opts.targetId ? resolveTargetToken(opts.targetId) : getTargetToken();
+  }
+  return rollSingleAttack(actor, index, opts, { target });
 }
 
 async function rollSingleAttack(actor, index, opts, { target, rafaga = null } = {}) {
@@ -1338,7 +1370,9 @@ async function rollSingleAttack(actor, index, opts, { target, rafaga = null } = 
   let rafagaBonus = 0;
   if (manualTarget) {
     const manualInput = Number(opts.manualDefense);
-    const manualDefense = Number.isFinite(manualInput) ? Math.max(0, Math.floor(manualInput)) : Math.max(0, Math.floor(Number(getDC()) || 10));
+    const manualDefense = Number.isFinite(manualInput) && manualInput > 0
+      ? Math.max(1, Math.floor(manualInput))
+      : Math.max(1, Math.floor(Number(getDC()) || 10));
     defenseOriginal = manualDefense;
     defense = manualDefense;
   } else {
@@ -1564,6 +1598,7 @@ export async function openDamageRoll(actor, index, overrides = {}) {
   const arma = actor.system.armas?.[index];
   if (!arma) return null;
   const target = overrides.manualOnly ? null : resolveTargetToken(overrides.targetTokenId);
+  if (!overrides.manualOnly && overrides.targetTokenId && !target) ui.notifications.warn(t("Notifications.TargetNotFoundManual"));
   const manualTarget = !target;
   const danoTotal = armaDanoTotal(arma, actor.system.attributes);
   const maxProezasBase = maxProezasDano(arma);

@@ -471,7 +471,7 @@ async function openSimpleCombatDialog({ actor, title, targetName, dc, dcLabel, a
     manualDc
       ? { type: "note", label: t("Combat.ManualTargetNote") }
       : { type: "note", label: t("Combat.DCObjective", { target: targetName, dc }) + " · " + dcLabel },
-    ...(manualDc ? [{ type: "number", name: "manualDc", label: t("Combat.ManualDC"), value: dc, min: 0 }] : []),
+    ...(manualDc ? [{ type: "number", name: "manualDc", label: t("Combat.ManualDC"), value: dc, min: 1 }] : []),
     { type: "note", label: note },
     { type: "note", label: rolls.resourcesNoteFor(actor) },
     { type: "number", name: "ayuda", label: t("Dialog.HelpersSkill"), value: 0, min: 0, max: 5 },
@@ -482,7 +482,13 @@ async function openSimpleCombatDialog({ actor, title, targetName, dc, dcLabel, a
   ];
   const opts = await rolls.openRollDialog({ title, fields });
   if (!opts) return null;
-  const effectiveDc = manualDc ? Math.max(0, Math.floor(Number(opts.manualDc) || 0)) : dc;
+  let effectiveDc = dc;
+  if (manualDc) {
+    const manualInput = Number(opts.manualDc);
+    effectiveDc = Number.isFinite(manualInput) && manualInput > 0
+      ? Math.max(1, Math.floor(manualInput))
+      : Math.max(1, Math.floor(Number(rolls.getDC()) || 10));
+  }
   await onRoll(opts, effectiveDc);
 }
 
@@ -490,7 +496,7 @@ export async function immobilize(actor) {
   const target = rolls.getTargetToken();
   const targetActor = target?.actor ?? null;
   const hasTarget = !!targetActor;
-  const dc = hasTarget ? (Number(targetActor.system.derived?.agi) || 0) + 3 : Math.max(0, Number(rolls.getDC()) || 10);
+  const dc = hasTarget ? (Number(targetActor.system.derived?.agi) || 0) + 3 : Math.max(1, Number(rolls.getDC()) || 10);
   const targetName = hasTarget ? target.name : t("Combat.GenericTarget");
   await openSimpleCombatDialog({
     actor, title: t("Combat.ImmobilizeTitle"), targetName, dc, dcLabel: t("Combat.LluitaLabel"), attrKey: "des", skillKey: "lucha", manualDc: !hasTarget,
@@ -520,7 +526,7 @@ export async function freeSelf(actor) {
   const target = rolls.getTargetToken();
   const targetActor = target?.actor ?? null;
   const hasTarget = !!targetActor;
-  const dc = hasTarget ? (Number(targetActor.system.derived?.agi) || 0) + 3 : Math.max(0, Number(rolls.getDC()) || 10);
+  const dc = hasTarget ? (Number(targetActor.system.derived?.agi) || 0) + 3 : Math.max(1, Number(rolls.getDC()) || 10);
   const targetName = hasTarget ? target.name : t("Combat.GenericTarget");
   await openSimpleCombatDialog({
     actor, title: t("Combat.FreeTitle"), targetName, dc, dcLabel: t("Combat.FuerzaBrutaLabel"), attrKey: "fue", skillKey: "fuerza_bruta", manualDc: !hasTarget,
