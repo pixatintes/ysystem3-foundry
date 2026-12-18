@@ -24,15 +24,15 @@ function refreshLocalizedWindows() {
 }
 
 /**
- * Migración v1.4.1: la magia dejó de sobrescribir la DC base con la dificultad del poder.
- * Restablece una sola vez la DC por cliente al valor por defecto (10) para limpiar valores antiguos (8/12/16).
+ * Migración v1.4.2: ninguna tirada (habilidad, magia, etc.) debe recordar ni sobrescribir la DC base.
+ * Restablece una sola vez la DC por cliente al valor por defecto (10) para limpiar valores antiguos.
  */
 async function migrateStoredDC() {
   try {
     const version = Number(game.settings.get(SYSTEM_ID, "dcPolicyVersion")) || 0;
-    if (version >= 2) return;
+    if (version >= 3) return;
     await game.settings.set(SYSTEM_ID, "dc", 10);
-    await game.settings.set(SYSTEM_ID, "dcPolicyVersion", 2);
+    await game.settings.set(SYSTEM_ID, "dcPolicyVersion", 3);
   } catch (err) {
     console.warn("Ysystem3 | No se pudo restablecer la DC base", err);
   }
@@ -131,7 +131,7 @@ Hooks.once("init", () => {
     }
   });
 
-  // Ajuste: Dificultad base (DC) — por cliente, para que cada usuario recuerde la última que usó
+  // Ajuste: Dificultad base (DC) — por cliente; valor por defecto 10 (no se modifica al tirar)
   game.settings.register(SYSTEM_ID, "dc", {
     name: "YSYSTEM3.Settings.DC.Name",
     hint: "YSYSTEM3.Settings.DC.Hint",

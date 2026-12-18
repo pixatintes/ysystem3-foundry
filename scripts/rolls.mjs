@@ -509,7 +509,7 @@ export async function rollSkill(actor, skillKey, opts = {}) {
   const foscor = !!opts.foscor && delta !== 0;
   const foscorDelta = foscor ? delta : 0;
   const dc = Number(opts.dc) > 0 ? Number(opts.dc) : getDC();
-  await saveDC(foscor ? dc - foscorDelta : dc);
+  // No es desa la DC de cada tirada: cada nou diàleg torna a començar amb la DC base (10 per defecte)
 
   const baseDice = Number(sys.skills?.[skillKey]) || 0;
   const recuerdoReq = !!opts.recuerdo && isPJ(actor) && !sys.recuerdo_usado;
