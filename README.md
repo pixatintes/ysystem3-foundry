@@ -1,6 +1,6 @@
 # Ysystem3 per a Foundry VTT
 
-Sistema no oficial de fans per jugar a **Ysystem3** (3a edició, Walhalla Ediciones) a **Foundry VTT v13** (provat a la 13.351; compatibilitat mínima 13.332).
+Sistema no oficial per jugar a **Ysystem3** (3a edició, Walhalla Ediciones) a **Foundry VTT v13** (provat a la 13.351; compatibilitat mínima 13.332).
 
 ## Instal·lació
 
@@ -20,7 +20,7 @@ Codi sota **GNU General Public License v3.0** (veure `LICENSE`). Ysystem3 i les 
 
 # Ysystem3 para Foundry VTT
 
-Sistema no oficial de fans para jugar a **Ysystem3** (3.ª edición, Walhalla Ediciones) en **Foundry VTT v13** (probado en la 13.351; compatibilidad mínima 13.332).
+Sistema no oficial para jugar a **Ysystem3** (3.ª edición, Walhalla Ediciones) en **Foundry VTT v13** (probado en la 13.351; compatibilidad mínima 13.332).
 
 ## Instalación
 
