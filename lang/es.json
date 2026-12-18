@@ -110,7 +110,8 @@
       "principal": "Principal",
       "combate": "Combate",
       "magia": "Magia",
-      "equipo": "Equipo"
+      "equipo": "Equipo",
+      "perfil": "Perfil"
     },
     "Options": {
       "Attack": {
@@ -352,7 +353,12 @@
       "ThresholdsRMTitle": "Umbrales de Resistencia Mental (16, 11, 7, 4, 2): se marcan al cruzarlos por primera vez en la sesión; al cruzarlos hay que tirar RM",
       "WeaponAutomaticTitle": "Arma automática: permite disparar ráfagas (Puntería)",
       "DefectLleuUsed": "Defecto leve usado (1/sesión)",
-      "DefectLleuUsedTitle": "Márcalo si el DJ ya ha activado tu defecto leve esta sesión (1/sesión)"
+      "DefectLleuUsedTitle": "Márcalo si el DJ ya ha activado tu defecto leve esta sesión (1/sesión)",
+      "ProfileIdentityTitle": "Identidad y carácter",
+      "ProfileNarrativeTitle": "Descripciones y trasfondo",
+      "EmptyField": "Sin definir",
+      "EditInProfileTitle": "Clic para editarlo en Perfil",
+      "ExperienceTitle": "Puntos de Experiencia (XP)"
     },
     "Dialog": {
       "Roll": "Tirar",
@@ -454,7 +460,10 @@
       "RecuerdoSpentShort": "usado esta sesión",
       "ResourcesNotePJ": "Proezas: {proezas}/{max} · Recuerdo cuando…: {recuerdo} · Poder: {poder}",
       "ResourcesNotePNJ": "Poder: {poder}",
-      "RollDamage": "Tirar daño"
+      "RollDamage": "Tirar daño",
+      "CollaboratorsNone": "Ningún colaborador (+0)",
+      "CollaboratorsOne": "1 colaborador (+2)",
+      "CollaboratorsMany": "{count} colaboradores (+{bonus})"
     },
     "Card": {
       "Titles": {
@@ -740,6 +749,7 @@
       "SheetName": "Hoja de talento",
       "Title": "Talentos",
       "TypeLabel": "Talento"
-    }
+    },
+    "SheetNameClassic": "Hoja clásica (PJ)"
   }
 }

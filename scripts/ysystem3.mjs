@@ -1,6 +1,6 @@
 // Ysystem3 — punto de entrada del sistema
 import { YsystemActorData, YsystemTalentoData } from "./data-models.mjs";
-import { YsystemActorSheet } from "./actor-sheet.mjs";
+import { YsystemActorSheet, YsystemActorSheetClassic } from "./actor-sheet.mjs";
 import { YsystemTalentoSheet } from "./item-sheet.mjs";
 import * as rolls from "./rolls.mjs";
 import * as mechanics from "./mechanics.mjs";
@@ -84,6 +84,12 @@ Hooks.once("init", () => {
     types: ["pj", "pnj"],
     makeDefault: true,
     label: "YSYSTEM3.SheetName"
+  });
+  // Fitxa clàssica de PJ com a alternativa (es pot triar des de la configuració de la fulla de l'actor)
+  foundry.documents.collections.Actors.registerSheet(SYSTEM_ID, YsystemActorSheetClassic, {
+    types: ["pj"],
+    makeDefault: false,
+    label: "YSYSTEM3.SheetNameClassic"
   });
   foundry.documents.collections.Items.registerSheet(SYSTEM_ID, YsystemTalentoSheet, {
     types: ["talento"],

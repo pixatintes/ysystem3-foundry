@@ -1,4 +1,4 @@
-<div class="ys-sheet ys-pj">
+<div class="ys-sheet ys-pj ys-pj-profile">
 
   {{!-- ============================== CABECERA ============================== --}}
   <header class="ys-header">
@@ -6,27 +6,36 @@
     <div class="ys-head-main">
       <input class="ys-charname" type="text" name="name" value="{{actor.name}}" placeholder="{{ysT 'Sheet.NamePlaceholder'}}"/>
       <div class="ys-profile-grid">
-        <label class="ys-field ys-span2"><span>{{ysT "Sheet.ProfessionLabel"}}</span>
-          <input type="text" name="system.profesion" value="{{system.profesion}}" placeholder="{{ysT 'Sheet.ProfessionPlaceholder'}}"/>
-        </label>
-        <label class="ys-field ys-span2"><span>{{ysT "Sheet.MotivationLabel"}}</span>
-          <input type="text" name="system.motivacion" value="{{system.motivacion}}" placeholder="{{ysT 'Sheet.MotivationPlaceholder'}}"/>
-        </label>
-        <label class="ys-field ys-span2"><span>{{ysT "Sheet.BirthplaceLabel"}}</span>
-          <input type="text" name="system.lugar_nacimiento" value="{{system.lugar_nacimiento}}"/>
-        </label>
-        <label class="ys-field"><span>{{ysT "Sheet.AgeLabel"}}</span>
-          <input type="text" name="system.edad" value="{{system.edad}}"/>
-        </label>
-        <label class="ys-field"><span>{{ysT "Sheet.MajorFlawLabel"}}</span>
-          <input type="text" name="system.defecto_grave" value="{{system.defecto_grave}}" title="{{ysT 'Sheet.MajorFlawTitle'}}"/>
-        </label>
-        <label class="ys-field"><span>{{ysT "Sheet.MinorFlawLabel"}}</span>
-          <input type="text" name="system.defecto_leve" value="{{system.defecto_leve}}" title="{{ysT 'Sheet.MinorFlawTitle'}}"/>
-        </label>
-        <label class="ys-field ys-span3"><span>{{ysT "Sheet.QuoteLabel"}}</span>
-          <input type="text" name="system.cita" value="{{system.cita}}" placeholder="{{ysT 'Sheet.QuotePlaceholder'}}"/>
-        </label>
+        <button type="button" class="ys-head-preview ys-span3" data-action="editProfileField" data-field="profesion" title="{{ysT 'Sheet.EditInProfileTitle'}}{{#if system.profesion}} — {{system.profesion}}{{/if}}">
+          <span class="ys-preview-label">{{ysT "Sheet.ProfessionLabel"}}</span>
+          <span class="ys-preview-value">{{#if system.profesion}}{{system.profesion}}{{else}}<em class="ys-preview-empty">{{ysT "Sheet.EmptyField"}}</em>{{/if}}</span>
+        </button>
+        <button type="button" class="ys-head-preview ys-span3" data-action="editProfileField" data-field="motivacion" title="{{ysT 'Sheet.EditInProfileTitle'}}{{#if system.motivacion}} — {{system.motivacion}}{{/if}}">
+          <span class="ys-preview-label">{{ysT "Sheet.MotivationLabel"}}</span>
+          <span class="ys-preview-value">{{#if system.motivacion}}{{system.motivacion}}{{else}}<em class="ys-preview-empty">{{ysT "Sheet.EmptyField"}}</em>{{/if}}</span>
+        </button>
+        <div class="ys-field ys-field-xp ys-span2" title="{{ysT 'Sheet.ExperienceTitle'}}">
+          <span>{{ysT "Sheet.Experience"}}</span>
+          <div class="ys-vital-inputs">
+            <input type="number" name="system.experiencia" value="{{system.experiencia}}" min="0" step="1"/>
+            <span class="ys-stepper">
+              <button type="button" class="ys-step-btn" data-action="adjustVital" data-path="system.experiencia" data-delta="1" title="{{ysT 'Sheet.StepperUp' label=(ysT 'Sheet.Experience')}}" aria-label="{{ysT 'Sheet.StepperUp' label=(ysT 'Sheet.Experience')}}"><i class="fa-solid fa-chevron-up"></i></button>
+              <button type="button" class="ys-step-btn" data-action="adjustVital" data-path="system.experiencia" data-delta="-1" title="{{ysT 'Sheet.StepperDown' label=(ysT 'Sheet.Experience')}}" aria-label="{{ysT 'Sheet.StepperDown' label=(ysT 'Sheet.Experience')}}"><i class="fa-solid fa-chevron-down"></i></button>
+            </span>
+          </div>
+        </div>
+        <button type="button" class="ys-head-preview ys-span4" data-action="editProfileField" data-field="cita" title="{{ysT 'Sheet.EditInProfileTitle'}}{{#if system.cita}} — {{system.cita}}{{/if}}">
+          <span class="ys-preview-label">{{ysT "Sheet.QuoteLabel"}}</span>
+          <span class="ys-preview-value">{{#if system.cita}}{{system.cita}}{{else}}<em class="ys-preview-empty">{{ysT "Sheet.EmptyField"}}</em>{{/if}}</span>
+        </button>
+        <button type="button" class="ys-head-preview ys-span3" data-action="editProfileField" data-field="defecto_grave" title="{{ysT 'Sheet.EditInProfileTitle'}}{{#if system.defecto_grave}} — {{system.defecto_grave}}{{/if}}">
+          <span class="ys-preview-label">{{ysT "Sheet.MajorFlawLabel"}}</span>
+          <span class="ys-preview-value">{{#if system.defecto_grave}}{{system.defecto_grave}}{{else}}<em class="ys-preview-empty">{{ysT "Sheet.EmptyField"}}</em>{{/if}}</span>
+        </button>
+        <button type="button" class="ys-head-preview ys-span3" data-action="editProfileField" data-field="defecto_leve" title="{{ysT 'Sheet.EditInProfileTitle'}}{{#if system.defecto_leve}} — {{system.defecto_leve}}{{/if}}">
+          <span class="ys-preview-label">{{ysT "Sheet.MinorFlawLabel"}}</span>
+          <span class="ys-preview-value">{{#if system.defecto_leve}}{{system.defecto_leve}}{{else}}<em class="ys-preview-empty">{{ysT "Sheet.EmptyField"}}</em>{{/if}}</span>
+        </button>
       </div>
     </div>
     <div class="ys-head-vitals">
@@ -87,6 +96,79 @@
 
   <section class="ys-body">
 
+    {{!-- ============================== PERFIL ============================== --}}
+    <div class="tab {{tabs.perfil.cssClass}}" data-group="primary" data-tab="perfil">
+
+      <div class="ys-panel ys-panel-identity">
+        <h3 class="ys-panel-title">{{ysT "Sheet.ProfileIdentityTitle"}}</h3>
+        <div class="ys-two-col">
+          <label class="ys-field"><span>{{ysT "Sheet.ProfessionLabel"}}</span>
+            <input type="text" name="system.profesion" value="{{system.profesion}}" placeholder="{{ysT 'Sheet.ProfessionPlaceholder'}}"/>
+          </label>
+          <label class="ys-field"><span>{{ysT "Sheet.MotivationLabel"}}</span>
+            <textarea name="system.motivacion" rows="2" placeholder="{{ysT 'Sheet.MotivationPlaceholder'}}">{{system.motivacion}}</textarea>
+          </label>
+          <label class="ys-field"><span>{{ysT "Sheet.BirthplaceLabel"}}</span>
+            <input type="text" name="system.lugar_nacimiento" value="{{system.lugar_nacimiento}}"/>
+          </label>
+          <label class="ys-field"><span>{{ysT "Sheet.AgeLabel"}}</span>
+            <input type="text" name="system.edad" value="{{system.edad}}"/>
+          </label>
+          <label class="ys-field ys-field-full"><span>{{ysT "Sheet.QuoteLabel"}}</span>
+            <textarea name="system.cita" rows="2" placeholder="{{ysT 'Sheet.QuotePlaceholder'}}">{{system.cita}}</textarea>
+          </label>
+          <label class="ys-field"><span>{{ysT "Sheet.MajorFlawLabel"}}</span>
+            <textarea name="system.defecto_grave" rows="2" title="{{ysT 'Sheet.MajorFlawTitle'}}">{{system.defecto_grave}}</textarea>
+          </label>
+          <label class="ys-field"><span>{{ysT "Sheet.MinorFlawLabel"}}</span>
+            <textarea name="system.defecto_leve" rows="2" title="{{ysT 'Sheet.MinorFlawTitle'}}">{{system.defecto_leve}}</textarea>
+          </label>
+        </div>
+      </div>
+
+      <div class="ys-panel ys-panel-narrative">
+        <h3 class="ys-panel-title">{{ysT "Sheet.ProfileNarrativeTitle"}}</h3>
+        <div class="ys-two-col">
+          <label class="ys-field ys-textarea"><span>{{ysT "Sheet.PhysicalDescription"}}</span>
+            <textarea name="system.descripcion_fisica" rows="4">{{system.descripcion_fisica}}</textarea>
+          </label>
+          <label class="ys-field ys-textarea"><span>{{ysT "Sheet.FamilySituation"}}</span>
+            <textarea name="system.situacion_familiar" rows="4">{{system.situacion_familiar}}</textarea>
+          </label>
+          <label class="ys-field ys-textarea ys-field-full"><span>{{ysT "Sheet.BackgroundTitle"}}</span>
+            <textarea class="ys-big-textarea" name="system.trasfondo" rows="6" placeholder="{{ysT 'Sheet.BackgroundPlaceholder'}}">{{system.trasfondo}}</textarea>
+          </label>
+        </div>
+      </div>
+
+      <div class="ys-panel ys-panel-talentos">
+        <h3 class="ys-panel-title">{{ysT "Talentos.Title"}} <small class="ys-muted">{{ysT "Talentos.Count" count=talentos.length}}</small></h3>
+        <div class="ys-talentos-list">
+          {{#each talentos}}
+          <div class="ys-talent-item" data-item-id="{{id}}">
+            <img class="ys-talent-icon" src="{{img}}" alt="{{name}}"/>
+            <div class="ys-talent-info">
+              <div class="ys-talent-name">{{name}}{{#if categoria}} <span class="ys-talent-cat">{{categoria}}</span>{{/if}}</div>
+              <div class="ys-talent-desc">{{descripcion}}</div>
+            </div>
+            <span class="ys-row-actions">
+              <button type="button" class="ys-btn ys-btn-icon" data-action="editTalento" data-item-id="{{id}}" title="{{ysT 'Talentos.Edit'}}"><i class="fa-solid fa-pen"></i></button>
+              <button type="button" class="ys-btn ys-btn-icon ys-btn-del" data-action="removeTalento" data-item-id="{{id}}" title="{{ysT 'Talentos.Remove'}}"><i class="fa-solid fa-trash"></i></button>
+            </span>
+          </div>
+          {{else}}
+          <p class="ys-empty ys-talentos-empty">{{ysT "Talentos.Empty"}}</p>
+          {{/each}}
+        </div>
+        <p class="ys-hint"><i class="fa-solid fa-arrow-down"></i> {{ysT "Talentos.DropHint"}}</p>
+      </div>
+
+      <div class="ys-panel ys-panel-equipment">
+        <h3 class="ys-panel-title">{{ysT "Sheet.EquipmentTitle"}}</h3>
+        <textarea class="ys-big-textarea" name="system.equipo" rows="8" placeholder="{{ysT 'Sheet.EquipmentPlaceholder'}}">{{system.equipo}}</textarea>
+      </div>
+    </div>
+
     {{!-- ============================== PRINCIPAL ============================== --}}
     <div class="tab {{tabs.principal.cssClass}}" data-group="primary" data-tab="principal">
 
@@ -106,8 +188,12 @@
           <div class="ys-derived" title="{{ysT 'Sheet.Derived.AplomoTitle'}}"><span>{{ysT "Sheet.Derived.Aplomo"}}</span><b>{{system.derived.aplomo}}</b></div>
           <div class="ys-derived" title="{{ysT 'Sheet.Derived.PerspicaciaTitle'}}"><span>{{ysT "Sheet.Derived.Perspicacia"}}</span><b>{{system.derived.perspicacia}}</b></div>
           <div class="ys-derived" title="{{ysT 'Sheet.Derived.IniciativaTitle'}}"><span>{{ysT "Sheet.Derived.Iniciativa"}}</span><b>{{system.derived.iniciativa}}</b></div>
-          <div class="ys-derived" title="{{ysT 'Sheet.Derived.ResFisicaTitle'}}"><span>{{ysT "Sheet.Derived.ResFisica"}}</span><b>{{system.derived.resFisica}}</b></div>
-          <div class="ys-derived" title="{{ysT 'Sheet.Derived.ResMentalTitle'}}"><span>{{ysT "Sheet.Derived.ResMental"}}</span><b>{{system.derived.resMental}}</b></div>
+          <button type="button" class="ys-derived ys-derived-button" data-action="rollResistance" data-kind="fisica" title="{{ysT 'Sheet.ResistFisicaBtnTitle' target=system.derived.resFisica}}">
+            <span>{{ysT "Sheet.Derived.ResFisica"}}</span><b>{{system.derived.resFisica}}</b>
+          </button>
+          <button type="button" class="ys-derived ys-derived-button" data-action="rollResistance" data-kind="mental" title="{{ysT 'Sheet.ResistMentalBtnTitle' target=system.derived.resMental}}">
+            <span>{{ysT "Sheet.Derived.ResMental"}}</span><b>{{system.derived.resMental}}</b>
+          </button>
           <div class="ys-derived" title="{{ysT 'Sheet.Derived.DefensaTitle'}}"><span>{{ysT "Sheet.Derived.Defensa"}}</span><b>{{system.derived.defensa}}</b></div>
           <div class="ys-derived" title="{{ysT 'Sheet.Derived.ArmaduraTitle'}}"><span>{{ysT "Sheet.Derived.Armadura"}}</span><b>{{system.derived.reduccionArmadura}}</b></div>
         </div>
@@ -160,26 +246,6 @@
             {{/each}}
           </div>
           {{/each}}
-        </div>
-      </div>
-
-      <div class="ys-panel ys-panel-resist">
-        <h3 class="ys-panel-title">{{ysT "Sheet.ResistPanelTitle"}}</h3>
-        <div class="ys-resist-row">
-          <button type="button" class="ys-btn ys-btn-roll" data-action="rollResistance" data-kind="fisica" title="{{ysT 'Sheet.ResistFisicaBtnTitle' target=system.derived.resFisica}}">
-            <i class="fa-solid fa-dice-d6"></i> {{ysT "Sheet.ResistFisica"}} ({{system.derived.resFisica}})
-          </button>
-          <button type="button" class="ys-btn ys-btn-roll" data-action="rollResistance" data-kind="mental" title="{{ysT 'Sheet.ResistMentalBtnTitle' target=system.derived.resMental}}">
-            <i class="fa-solid fa-dice-d6"></i> {{ysT "Sheet.ResistMental"}} ({{system.derived.resMental}})
-          </button>
-        </div>
-        <div class="ys-two-col">
-          <label class="ys-field ys-textarea"><span>{{ysT "Sheet.PhysicalDescription"}}</span>
-            <textarea name="system.descripcion_fisica" rows="3">{{system.descripcion_fisica}}</textarea>
-          </label>
-          <label class="ys-field ys-textarea"><span>{{ysT "Sheet.FamilySituation"}}</span>
-            <textarea name="system.situacion_familiar" rows="3">{{system.situacion_familiar}}</textarea>
-          </label>
         </div>
       </div>
     </div>
@@ -305,9 +371,6 @@
           <label class="ys-session-item ys-inline-label"><span>{{ysT "Sheet.PowerPoints"}}</span>
             <input type="number" name="system.poder.value" value="{{system.poder.value}}" min="0" step="1"/>
           </label>
-          <label class="ys-session-item ys-inline-label"><span>{{ysT "Sheet.Experience"}}</span>
-            <input type="number" name="system.experiencia" value="{{system.experiencia}}" min="0" step="1"/>
-          </label>
           {{#if system.derived.penPoder}}<span class="ys-badge ys-badge-poder" title="{{ysT 'Sheet.PoderZeroTitle'}}">{{ysT "Sheet.PoderZeroBadge"}}</span>{{/if}}
         </div>
         <p class="ys-hint">{{ysT "Sheet.MagicHint"}}</p>
@@ -348,39 +411,6 @@
         {{else}}
         <p class="ys-empty">{{ysT "Sheet.NoPowers"}}</p>
         {{/each}}
-      </div>
-    </div>
-
-    {{!-- ============================== EQUIPO ============================== --}}
-    <div class="tab {{tabs.equipo.cssClass}}" data-group="primary" data-tab="equipo">
-      <div class="ys-panel">
-        <h3 class="ys-panel-title">{{ysT "Sheet.EquipmentTitle"}}</h3>
-        <textarea class="ys-big-textarea" name="system.equipo" rows="8" placeholder="{{ysT 'Sheet.EquipmentPlaceholder'}}">{{system.equipo}}</textarea>
-      </div>
-      <div class="ys-panel ys-panel-talentos">
-        <h3 class="ys-panel-title">{{ysT "Talentos.Title"}} <small class="ys-muted">{{ysT "Talentos.Count" count=talentos.length}}</small></h3>
-        <div class="ys-talentos-list">
-          {{#each talentos}}
-          <div class="ys-talent-item" data-item-id="{{id}}">
-            <img class="ys-talent-icon" src="{{img}}" alt="{{name}}"/>
-            <div class="ys-talent-info">
-              <div class="ys-talent-name">{{name}}{{#if categoria}} <span class="ys-talent-cat">{{categoria}}</span>{{/if}}</div>
-              <div class="ys-talent-desc">{{descripcion}}</div>
-            </div>
-            <span class="ys-row-actions">
-              <button type="button" class="ys-btn ys-btn-icon" data-action="editTalento" data-item-id="{{id}}" title="{{ysT 'Talentos.Edit'}}"><i class="fa-solid fa-pen"></i></button>
-              <button type="button" class="ys-btn ys-btn-icon ys-btn-del" data-action="removeTalento" data-item-id="{{id}}" title="{{ysT 'Talentos.Remove'}}"><i class="fa-solid fa-trash"></i></button>
-            </span>
-          </div>
-          {{else}}
-          <p class="ys-empty ys-talentos-empty">{{ysT "Talentos.Empty"}}</p>
-          {{/each}}
-        </div>
-        <p class="ys-hint"><i class="fa-solid fa-arrow-down"></i> {{ysT "Talentos.DropHint"}}</p>
-      </div>
-      <div class="ys-panel">
-        <h3 class="ys-panel-title">{{ysT "Sheet.BackgroundTitle"}}</h3>
-        <textarea class="ys-big-textarea" name="system.trasfondo" rows="8" placeholder="{{ysT 'Sheet.BackgroundPlaceholder'}}">{{system.trasfondo}}</textarea>
       </div>
     </div>
 

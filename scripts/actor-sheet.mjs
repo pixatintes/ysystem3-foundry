@@ -48,7 +48,8 @@ export class YsystemActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) 
       panicTool: YsystemActorSheet.onPanicTool,
       recoverPower: YsystemActorSheet.onRecoverPower,
       removeTalento: YsystemActorSheet.onRemoveTalento,
-      editTalento: YsystemActorSheet.onEditTalento
+      editTalento: YsystemActorSheet.onEditTalento,
+      editProfileField: YsystemActorSheet.onEditProfileField
     }
   };
 
@@ -61,12 +62,12 @@ export class YsystemActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) 
 
   static TABS = {
     primary: {
-      initial: "principal",
+      initial: "perfil",
       tabs: [
+        { id: "perfil", label: "Perfil" },
         { id: "principal", label: "Principal" },
         { id: "combate", label: "Combate" },
-        { id: "magia", label: "Magia" },
-        { id: "equipo", label: "Equipo" }
+        { id: "magia", label: "Magia" }
       ]
     }
   };
@@ -429,4 +430,45 @@ export class YsystemActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) 
     const item = this.actor.items.get(target.dataset.itemId);
     if (item) item.sheet?.render(true);
   }
+
+  /** Des de la previsualització de la capçalera: obri la pestanya Perfil i enfoca el camp corresponent. */
+  static onEditProfileField(event, target) {
+    event.preventDefault();
+    const field = target?.dataset?.field;
+    const tabLink = this.element?.querySelector('.ys-tabs .ys-tab[data-tab="perfil"]');
+    tabLink?.click();
+    if (!field) return;
+    window.setTimeout(() => {
+      const scope = this.element?.querySelector('.tab[data-tab="perfil"]') ?? this.element;
+      const input = scope?.querySelector(`[name="system.${field}"]`);
+      if (!input) return;
+      try { input.scrollIntoView({ block: "center", behavior: "smooth" }); } catch { input.scrollIntoView(); }
+      input.focus();
+    }, 60);
+  }
+}
+
+/**
+ * Fitxa clàssica de PJ (conservada com a alternativa seleccionable des de la configuració de la fulla).
+ * Manté la plantilla i les pestanyes antigues (Principal, Combat, Màgia, Equip).
+ */
+export class YsystemActorSheetClassic extends YsystemActorSheet {
+  static TABS = {
+    primary: {
+      initial: "principal",
+      tabs: [
+        { id: "principal", label: "Principal" },
+        { id: "combate", label: "Combate" },
+        { id: "magia", label: "Magia" },
+        { id: "equipo", label: "Equipo" }
+      ]
+    }
+  };
+
+  static PARTS = {
+    main: {
+      template: "systems/ysystem3/templates/actor-pj-classic.hbs",
+      scrollable: [".ys-body"]
+    }
+  };
 }

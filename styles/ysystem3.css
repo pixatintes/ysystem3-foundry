@@ -109,6 +109,68 @@
 .ys-span2 { grid-column: span 2; }
 .ys-span3 { grid-column: span 3; }
 .ys-span4 { grid-column: span 4; }
+.ys-field-full { grid-column: 1 / -1; }
+
+/* Previsualitzacions clicables de la capçalera (es editen a Perfil) */
+.ys-sheet .ys-head-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 2px 2px;
+  margin: 0;
+  border: none;
+  border-bottom: 1px dashed transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ys-text);
+  font: inherit;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+.ys-sheet .ys-head-preview:hover {
+  border-bottom-color: var(--ys-gold);
+  background: rgba(201, 162, 39, 0.06);
+}
+.ys-sheet .ys-head-preview:focus-visible {
+  outline: 1px solid var(--ys-gold);
+  outline-offset: 1px;
+}
+.ys-head-preview .ys-preview-label {
+  font-size: 10px;
+  color: var(--ys-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.ys-head-preview .ys-preview-value {
+  display: block;
+  min-height: 18px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  color: var(--ys-text);
+}
+.ys-head-preview .ys-preview-empty {
+  color: var(--ys-muted);
+  opacity: 0.7;
+  font-style: italic;
+}
+
+/* Experiència a la capçalera amb fletxetes com Salut/Estabilitat */
+.ys-field.ys-field-xp { min-width: 0; }
+.ys-field.ys-field-xp .ys-vital-inputs { gap: 4px; align-items: center; }
+.ys-sheet .ys-field.ys-field-xp input {
+  width: 58px;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 1px 3px;
+  border-color: var(--ys-border);
+}
 
 .ys-head-vitals {
   flex: 0 0 auto;
@@ -262,6 +324,21 @@
 }
 .ys-derived span { font-size: 11px; color: var(--ys-muted); text-transform: uppercase; letter-spacing: 0.03em; }
 .ys-derived b { font-size: 16px; color: var(--ys-gold-soft); }
+.ys-sheet .ys-derived-button {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  min-height: 0;
+  cursor: pointer;
+}
+.ys-sheet .ys-derived-button:hover {
+  border-color: var(--ys-gold);
+  background: rgba(201, 162, 39, 0.12);
+}
+.ys-sheet .ys-derived-button:focus-visible {
+  outline: 2px solid var(--ys-gold);
+  outline-offset: 1px;
+}
 
 /* ---------------------------------------------------------------- sesión */
 

@@ -474,7 +474,7 @@ async function openSimpleCombatDialog({ actor, title, targetName, dc, dcLabel, a
     ...(manualDc ? [{ type: "number", name: "manualDc", label: t("Combat.ManualDC"), value: dc, min: 1 }] : []),
     { type: "note", label: note },
     { type: "note", label: rolls.resourcesNoteFor(actor) },
-    { type: "number", name: "ayuda", label: t("Dialog.HelpersSkill"), value: 0, min: 0, max: 5 },
+    rolls.collaboratorFieldFor("Dialog.HelpersSkill"),
     rolls.proezaFieldFor(actor, "Dialog.SpendProezaNoCrit"),
     rolls.recuerdoFieldFor(actor),
     { type: "number", name: "penExtra", label: t("Dialog.PenExtraGeneric"), value: 0, min: 0 },

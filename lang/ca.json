@@ -110,7 +110,8 @@
       "principal": "Principal",
       "combate": "Combat",
       "magia": "Màgia",
-      "equipo": "Equip"
+      "equipo": "Equip",
+      "perfil": "Perfil"
     },
     "Options": {
       "Attack": {
@@ -352,7 +353,12 @@
       "ThresholdsRMTitle": "Llindars de Resistència Mental (16, 11, 7, 4, 2): es marquen en creuar-los per primera vegada a la sessió; en creuar-los cal tirar RM",
       "WeaponAutomaticTitle": "Arma automàtica: permet disparar ràfegues (Punteria)",
       "DefectLleuUsed": "Defecte lleu usat (1/sessió)",
-      "DefectLleuUsedTitle": "Marca-ho si el DJ ja ha activat el teu defecte lleu aquesta sessió (1/sessió)"
+      "DefectLleuUsedTitle": "Marca-ho si el DJ ja ha activat el teu defecte lleu aquesta sessió (1/sessió)",
+      "ProfileIdentityTitle": "Identitat i caràcter",
+      "ProfileNarrativeTitle": "Descripcions i rerefons",
+      "EmptyField": "Sense definir",
+      "EditInProfileTitle": "Clic per editar-ho a Perfil",
+      "ExperienceTitle": "Punts d'Experiència (XP)"
     },
     "Dialog": {
       "Roll": "Tirar",
@@ -454,7 +460,10 @@
       "RecuerdoSpentShort": "usat aquesta sessió",
       "ResourcesNotePJ": "Proeses: {proezas}/{max} · Recuerdo quan…: {recuerdo} · Poder: {poder}",
       "ResourcesNotePNJ": "Poder: {poder}",
-      "RollDamage": "Tirar dany"
+      "RollDamage": "Tirar dany",
+      "CollaboratorsNone": "Cap col·laborador (+0)",
+      "CollaboratorsOne": "1 col·laborador (+2)",
+      "CollaboratorsMany": "{count} col·laboradors (+{bonus})"
     },
     "Card": {
       "Titles": {
@@ -740,6 +749,7 @@
       "SheetName": "Fitxa de talent",
       "Title": "Talents",
       "TypeLabel": "Talent"
-    }
+    },
+    "SheetNameClassic": "Fitxa clàssica (PJ)"
   }
 }

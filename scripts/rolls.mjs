@@ -304,6 +304,23 @@ export const resourcesNoteFor = (actor) => resourcesNote(actor);
 export const proezaFieldFor = (actor, labelKey) => proezaField(actor, labelKey);
 export const recuerdoFieldFor = (actor) => recuerdoField(actor);
 
+/** Opcions vàlides de col·laboradors (acció combinada): 0–5, +2 cadascun fins a +10. */
+function collaboratorOptions() {
+  const options = [{ value: "0", label: t("Dialog.CollaboratorsNone") }];
+  for (let count = 1; count <= 5; count++) {
+    options.push({
+      value: String(count),
+      label: t(count === 1 ? "Dialog.CollaboratorsOne" : "Dialog.CollaboratorsMany", { count, bonus: count * 2 })
+    });
+  }
+  return options;
+}
+
+export function collaboratorFieldFor(labelKey, value = 0) {
+  const normalized = String(clamp(Math.floor(Number(value) || 0), 0, 5));
+  return { type: "select", name: "ayuda", label: t(labelKey), value: normalized, options: collaboratorOptions() };
+}
+
 /** Nota HTML con los dados base, el atributo y las penalizaciones (habilidad y ataque) */
 function diceSummaryNote(actor, skillKey, armorPen) {
   const meta = SKILLS[skillKey];
@@ -367,7 +384,7 @@ export function defaultSkillDialogFields(actor, skillKey) {
   fields.push(
     { type: "number", name: "dc", label: t("Dialog.DC"), value: getDC(), min: 1 },
     { type: "checkbox", name: "profesion", label: t("Dialog.IsProfession"), value: false },
-    { type: "number", name: "ayuda", label: t("Dialog.HelpersSkill"), value: 0, min: 0, max: 5 },
+    collaboratorFieldFor("Dialog.HelpersSkill"),
     { type: "number", name: "ayudaDados", label: t("Dialog.HelpDice"), value: 0, min: 0, max: 5 },
     proezaField(actor, "Dialog.SpendProezaNoCrit"),
     recuerdoField(actor),
@@ -1267,7 +1284,7 @@ export async function openAttackRoll(actor, index) {
   }
   fields.push(
     { type: "checkbox", name: "profesion", label: t("Dialog.IsProfession"), value: false },
-    { type: "number", name: "ayuda", label: t("Dialog.HelpersAtk"), value: 0, min: 0, max: 6 },
+    collaboratorFieldFor("Dialog.HelpersAtk"),
     { type: "number", name: "ayudaDados", label: t("Dialog.HelpDice"), value: 0, min: 0, max: 5 },
     proezaField(actor, "Dialog.SpendProeza"),
     recuerdoField(actor),
