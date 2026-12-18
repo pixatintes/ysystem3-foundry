@@ -34,4 +34,4 @@ Pulsa **Install**, crea un mundo nuevo y elige el sistema **Ysystem3**.
 
 ## Licencia
 
-Código bajo **GNU General Public License v3.0** (ver `LICENSE`). Ysystem3 y sus reglas, textos y marcas son propiedad de **Walhalla Ediciones**. Este sistema es un proyecto no oficial però con el permiso de Walhalla Ediciones.
+Código bajo **GNU General Public License v3.0** (ver `LICENSE`). Ysystem3 y sus reglas, textos y marcas son propiedad de **Walhalla Ediciones**. Este sistema es un proyecto no oficial pero con el permiso de Walhalla Ediciones.
