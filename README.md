@@ -14,7 +14,7 @@ Prem **Install**, crea un món nou i tria el sistema **Ysystem3**.
 
 ## Llicència
 
-Codi sota **GNU General Public License v3.0** (veure `LICENSE`). Ysystem3 i les seves regles, textos i marques són propietat de **Walhalla Ediciones**. Aquest sistema és un projecte no oficial de fans, sense afiliació ni suport de Walhalla Ediciones.
+Codi sota **GNU General Public License v3.0** (veure `LICENSE`). Ysystem3 i les seves regles, textos i marques són propietat de **Walhalla Ediciones**. Aquest sistema és un projecte no oficial però amb el permís de Walhalla Ediciones.
 
 ---
 
@@ -34,4 +34,4 @@ Pulsa **Install**, crea un mundo nuevo y elige el sistema **Ysystem3**.
 
 ## Licencia
 
-Código bajo **GNU General Public License v3.0** (ver `LICENSE`). Ysystem3 y sus reglas, textos y marcas son propiedad de **Walhalla Ediciones**. Este sistema es un proyecto no oficial de fans, sin afiliación ni soporte de Walhalla Ediciones.
+Código bajo **GNU General Public License v3.0** (ver `LICENSE`). Ysystem3 y sus reglas, textos y marcas son propiedad de **Walhalla Ediciones**. Este sistema es un proyecto no oficial però con el permiso de Walhalla Ediciones.
