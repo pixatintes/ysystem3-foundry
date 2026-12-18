@@ -2,7 +2,19 @@
 
   {{!-- ============================== CABECERA ============================== --}}
   <header class="ys-header">
-    <img class="ys-portrait" src="{{actor.img}}" title="{{ysT 'Sheet.PortraitTitle' name=actor.name}}" alt="{{ysT 'Sheet.PortraitTitle' name=actor.name}}"/>
+    <div class="ys-head-left">
+      <img class="ys-portrait" src="{{actor.img}}" title="{{ysT 'Sheet.PortraitTitle' name=actor.name}}" alt="{{ysT 'Sheet.PortraitTitle' name=actor.name}}"/>
+      <div class="ys-field ys-field-xp" title="{{ysT 'Sheet.ExperienceTitle'}}">
+        <span>{{ysT "Sheet.Experience"}}</span>
+        <div class="ys-vital-inputs">
+          <input type="number" name="system.experiencia" value="{{system.experiencia}}" min="0" step="1"/>
+          <span class="ys-stepper">
+            <button type="button" class="ys-step-btn" data-action="adjustVital" data-path="system.experiencia" data-delta="1" title="{{ysT 'Sheet.StepperUp' label=(ysT 'Sheet.Experience')}}" aria-label="{{ysT 'Sheet.StepperUp' label=(ysT 'Sheet.Experience')}}"><i class="fa-solid fa-chevron-up"></i></button>
+            <button type="button" class="ys-step-btn" data-action="adjustVital" data-path="system.experiencia" data-delta="-1" title="{{ysT 'Sheet.StepperDown' label=(ysT 'Sheet.Experience')}}" aria-label="{{ysT 'Sheet.StepperDown' label=(ysT 'Sheet.Experience')}}"><i class="fa-solid fa-chevron-down"></i></button>
+          </span>
+        </div>
+      </div>
+    </div>
     <div class="ys-head-main">
       <input class="ys-charname" type="text" name="name" value="{{actor.name}}" placeholder="{{ysT 'Sheet.NamePlaceholder'}}"/>
       <div class="ys-profile-grid">
@@ -10,23 +22,13 @@
           <span class="ys-preview-label">{{ysT "Sheet.ProfessionLabel"}}</span>
           <span class="ys-preview-value">{{#if system.profesion}}{{system.profesion}}{{else}}<em class="ys-preview-empty">{{ysT "Sheet.EmptyField"}}</em>{{/if}}</span>
         </button>
-        <button type="button" class="ys-head-preview ys-span3" data-action="editProfileField" data-field="motivacion" title="{{ysT 'Sheet.EditInProfileTitle'}}{{#if system.motivacion}} — {{system.motivacion}}{{/if}}">
-          <span class="ys-preview-label">{{ysT "Sheet.MotivationLabel"}}</span>
-          <span class="ys-preview-value">{{#if system.motivacion}}{{system.motivacion}}{{else}}<em class="ys-preview-empty">{{ysT "Sheet.EmptyField"}}</em>{{/if}}</span>
-        </button>
-        <div class="ys-field ys-field-xp ys-span2" title="{{ysT 'Sheet.ExperienceTitle'}}">
-          <span>{{ysT "Sheet.Experience"}}</span>
-          <div class="ys-vital-inputs">
-            <input type="number" name="system.experiencia" value="{{system.experiencia}}" min="0" step="1"/>
-            <span class="ys-stepper">
-              <button type="button" class="ys-step-btn" data-action="adjustVital" data-path="system.experiencia" data-delta="1" title="{{ysT 'Sheet.StepperUp' label=(ysT 'Sheet.Experience')}}" aria-label="{{ysT 'Sheet.StepperUp' label=(ysT 'Sheet.Experience')}}"><i class="fa-solid fa-chevron-up"></i></button>
-              <button type="button" class="ys-step-btn" data-action="adjustVital" data-path="system.experiencia" data-delta="-1" title="{{ysT 'Sheet.StepperDown' label=(ysT 'Sheet.Experience')}}" aria-label="{{ysT 'Sheet.StepperDown' label=(ysT 'Sheet.Experience')}}"><i class="fa-solid fa-chevron-down"></i></button>
-            </span>
-          </div>
-        </div>
-        <button type="button" class="ys-head-preview ys-span4" data-action="editProfileField" data-field="cita" title="{{ysT 'Sheet.EditInProfileTitle'}}{{#if system.cita}} — {{system.cita}}{{/if}}">
+        <button type="button" class="ys-head-preview ys-span3" data-action="editProfileField" data-field="cita" title="{{ysT 'Sheet.EditInProfileTitle'}}{{#if system.cita}} — {{system.cita}}{{/if}}">
           <span class="ys-preview-label">{{ysT "Sheet.QuoteLabel"}}</span>
           <span class="ys-preview-value">{{#if system.cita}}{{system.cita}}{{else}}<em class="ys-preview-empty">{{ysT "Sheet.EmptyField"}}</em>{{/if}}</span>
+        </button>
+        <button type="button" class="ys-head-preview ys-span6" data-action="editProfileField" data-field="motivacion" title="{{ysT 'Sheet.EditInProfileTitle'}}{{#if system.motivacion}} — {{system.motivacion}}{{/if}}">
+          <span class="ys-preview-label">{{ysT "Sheet.MotivationLabel"}}</span>
+          <span class="ys-preview-value">{{#if system.motivacion}}{{system.motivacion}}{{else}}<em class="ys-preview-empty">{{ysT "Sheet.EmptyField"}}</em>{{/if}}</span>
         </button>
         <button type="button" class="ys-head-preview ys-span3" data-action="editProfileField" data-field="defecto_grave" title="{{ysT 'Sheet.EditInProfileTitle'}}{{#if system.defecto_grave}} — {{system.defecto_grave}}{{/if}}">
           <span class="ys-preview-label">{{ysT "Sheet.MajorFlawLabel"}}</span>
@@ -105,8 +107,8 @@
           <label class="ys-field"><span>{{ysT "Sheet.ProfessionLabel"}}</span>
             <input type="text" name="system.profesion" value="{{system.profesion}}" placeholder="{{ysT 'Sheet.ProfessionPlaceholder'}}"/>
           </label>
-          <label class="ys-field"><span>{{ysT "Sheet.MotivationLabel"}}</span>
-            <textarea name="system.motivacion" rows="2" placeholder="{{ysT 'Sheet.MotivationPlaceholder'}}">{{system.motivacion}}</textarea>
+          <label class="ys-field"><span>{{ysT "Sheet.QuoteLabel"}}</span>
+            <textarea name="system.cita" rows="2" placeholder="{{ysT 'Sheet.QuotePlaceholder'}}">{{system.cita}}</textarea>
           </label>
           <label class="ys-field"><span>{{ysT "Sheet.BirthplaceLabel"}}</span>
             <input type="text" name="system.lugar_nacimiento" value="{{system.lugar_nacimiento}}"/>
@@ -114,29 +116,14 @@
           <label class="ys-field"><span>{{ysT "Sheet.AgeLabel"}}</span>
             <input type="text" name="system.edad" value="{{system.edad}}"/>
           </label>
-          <label class="ys-field ys-field-full"><span>{{ysT "Sheet.QuoteLabel"}}</span>
-            <textarea name="system.cita" rows="2" placeholder="{{ysT 'Sheet.QuotePlaceholder'}}">{{system.cita}}</textarea>
+          <label class="ys-field ys-field-full"><span>{{ysT "Sheet.MotivationLabel"}}</span>
+            <textarea name="system.motivacion" rows="3" placeholder="{{ysT 'Sheet.MotivationPlaceholder'}}">{{system.motivacion}}</textarea>
           </label>
           <label class="ys-field"><span>{{ysT "Sheet.MajorFlawLabel"}}</span>
             <textarea name="system.defecto_grave" rows="2" title="{{ysT 'Sheet.MajorFlawTitle'}}">{{system.defecto_grave}}</textarea>
           </label>
           <label class="ys-field"><span>{{ysT "Sheet.MinorFlawLabel"}}</span>
             <textarea name="system.defecto_leve" rows="2" title="{{ysT 'Sheet.MinorFlawTitle'}}">{{system.defecto_leve}}</textarea>
-          </label>
-        </div>
-      </div>
-
-      <div class="ys-panel ys-panel-narrative">
-        <h3 class="ys-panel-title">{{ysT "Sheet.ProfileNarrativeTitle"}}</h3>
-        <div class="ys-two-col">
-          <label class="ys-field ys-textarea"><span>{{ysT "Sheet.PhysicalDescription"}}</span>
-            <textarea name="system.descripcion_fisica" rows="4">{{system.descripcion_fisica}}</textarea>
-          </label>
-          <label class="ys-field ys-textarea"><span>{{ysT "Sheet.FamilySituation"}}</span>
-            <textarea name="system.situacion_familiar" rows="4">{{system.situacion_familiar}}</textarea>
-          </label>
-          <label class="ys-field ys-textarea ys-field-full"><span>{{ysT "Sheet.BackgroundTitle"}}</span>
-            <textarea class="ys-big-textarea" name="system.trasfondo" rows="6" placeholder="{{ysT 'Sheet.BackgroundPlaceholder'}}">{{system.trasfondo}}</textarea>
           </label>
         </div>
       </div>
@@ -161,6 +148,21 @@
           {{/each}}
         </div>
         <p class="ys-hint"><i class="fa-solid fa-arrow-down"></i> {{ysT "Talentos.DropHint"}}</p>
+      </div>
+
+      <div class="ys-panel ys-panel-narrative">
+        <h3 class="ys-panel-title">{{ysT "Sheet.ProfileNarrativeTitle"}}</h3>
+        <div class="ys-two-col">
+          <label class="ys-field ys-textarea"><span>{{ysT "Sheet.PhysicalDescription"}}</span>
+            <textarea name="system.descripcion_fisica" rows="4">{{system.descripcion_fisica}}</textarea>
+          </label>
+          <label class="ys-field ys-textarea"><span>{{ysT "Sheet.FamilySituation"}}</span>
+            <textarea name="system.situacion_familiar" rows="4">{{system.situacion_familiar}}</textarea>
+          </label>
+          <label class="ys-field ys-textarea ys-field-full"><span>{{ysT "Sheet.BackgroundTitle"}}</span>
+            <textarea class="ys-big-textarea" name="system.trasfondo" rows="6" placeholder="{{ysT 'Sheet.BackgroundPlaceholder'}}">{{system.trasfondo}}</textarea>
+          </label>
+        </div>
       </div>
 
       <div class="ys-panel ys-panel-equipment">

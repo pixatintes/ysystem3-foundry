@@ -1,6 +1,6 @@
 // Ysystem3 — punto de entrada del sistema
 import { YsystemActorData, YsystemTalentoData } from "./data-models.mjs";
-import { YsystemActorSheet, YsystemActorSheetClassic } from "./actor-sheet.mjs";
+import { YsystemActorSheet } from "./actor-sheet.mjs";
 import { YsystemTalentoSheet } from "./item-sheet.mjs";
 import * as rolls from "./rolls.mjs";
 import * as mechanics from "./mechanics.mjs";
@@ -20,6 +20,21 @@ function refreshLocalizedWindows() {
     } else if (app.constructor?.name === "SettingsConfig") {
       try { app.render(); } catch { /* menú de ajustes cerrado */ }
     }
+  }
+}
+
+/**
+ * Migración v1.4.1: la magia dejó de sobrescribir la DC base con la dificultad del poder.
+ * Restablece una sola vez la DC por cliente al valor por defecto (10) para limpiar valores antiguos (8/12/16).
+ */
+async function migrateStoredDC() {
+  try {
+    const version = Number(game.settings.get(SYSTEM_ID, "dcPolicyVersion")) || 0;
+    if (version >= 2) return;
+    await game.settings.set(SYSTEM_ID, "dc", 10);
+    await game.settings.set(SYSTEM_ID, "dcPolicyVersion", 2);
+  } catch (err) {
+    console.warn("Ysystem3 | No se pudo restablecer la DC base", err);
   }
 }
 
@@ -85,12 +100,6 @@ Hooks.once("init", () => {
     makeDefault: true,
     label: "YSYSTEM3.SheetName"
   });
-  // Fitxa clàssica de PJ com a alternativa (es pot triar des de la configuració de la fulla de l'actor)
-  foundry.documents.collections.Actors.registerSheet(SYSTEM_ID, YsystemActorSheetClassic, {
-    types: ["pj"],
-    makeDefault: false,
-    label: "YSYSTEM3.SheetNameClassic"
-  });
   foundry.documents.collections.Items.registerSheet(SYSTEM_ID, YsystemTalentoSheet, {
     types: ["talento"],
     makeDefault: true,
@@ -131,6 +140,13 @@ Hooks.once("init", () => {
     type: Number,
     default: 10
   });
+  // Control interno de migración de la DC por cliente (no visible en ajustes)
+  game.settings.register(SYSTEM_ID, "dcPolicyVersion", {
+    scope: "client",
+    config: false,
+    type: Number,
+    default: 0
+  });
 
   // Carga de diccionarios (catalán / español) y aplicación del idioma configurado
   i18n.loadTranslations().then(lang => console.log(`Ysystem3 | Idioma activo: ${lang}`));
@@ -152,6 +168,8 @@ Hooks.once("ready", () => {
   registerChatClickRouter();
   // Migración: Puntos de Poder iniciales para actores creados antes de la v1.1
   migrateExistingActorsPower();
+  // Migración: restablecer la DC base por cliente al valor por defecto (10)
+  migrateStoredDC();
 
   // API pública para macros y pruebas: game.ysystem3.*
   game.ysystem3 = {

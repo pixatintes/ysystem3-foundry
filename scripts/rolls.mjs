@@ -1004,7 +1004,7 @@ export async function rollMagic(actor, opts = {}) {
   const rawDice = baseDice + extraDice - penSalud - penExtra - penPoder;
   const diceCount = clamp(rawDice, 0, 5);
   const { roll, dice } = await rollDice(diceCount);
-  await saveDC(dc);
+  // La Dificultat del poder (8/12/16) no ha de substituir la DC base recordada per a la resta de tirades
 
   const state = {
     kind: "magic", actorId: actor.id, actorUuid: actor.uuid,

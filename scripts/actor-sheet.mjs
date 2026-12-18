@@ -451,28 +451,3 @@ export class YsystemActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) 
     }, 60);
   }
 }
-
-/**
- * Fitxa clàssica de PJ (conservada com a alternativa seleccionable des de la configuració de la fulla).
- * Manté la plantilla i les pestanyes antigues (Principal, Combat, Màgia, Equip).
- */
-export class YsystemActorSheetClassic extends YsystemActorSheet {
-  static TABS = {
-    primary: {
-      initial: "principal",
-      tabs: [
-        { id: "principal", label: "Principal" },
-        { id: "combate", label: "Combate" },
-        { id: "magia", label: "Magia" },
-        { id: "equipo", label: "Equipo" }
-      ]
-    }
-  };
-
-  static PARTS = {
-    main: {
-      template: "systems/ysystem3/templates/actor-pj-classic.hbs",
-      scrollable: [".ys-body"]
-    }
-  };
-}

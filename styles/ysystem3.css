@@ -109,6 +109,7 @@
 .ys-span2 { grid-column: span 2; }
 .ys-span3 { grid-column: span 3; }
 .ys-span4 { grid-column: span 4; }
+.ys-span6 { grid-column: span 6; }
 .ys-field-full { grid-column: 1 / -1; }
 
 /* Previsualitzacions clicables de la capçalera (es editen a Perfil) */
@@ -161,12 +162,22 @@
   font-style: italic;
 }
 
-/* Experiència a la capçalera amb fletxetes com Salut/Estabilitat */
+/* Columna esquerra de la capçalera: retrat + Experiència amb fletxetes com Salut/Estabilitat */
+.ys-head-left {
+  flex: 0 0 auto;
+  width: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
 .ys-field.ys-field-xp { min-width: 0; }
-.ys-field.ys-field-xp .ys-vital-inputs { gap: 4px; align-items: center; }
+.ys-head-left .ys-field.ys-field-xp { width: 100px; align-items: center; }
+.ys-head-left .ys-field.ys-field-xp > span { font-size: 9px; text-align: center; }
+.ys-field.ys-field-xp .ys-vital-inputs { gap: 3px; align-items: center; justify-content: center; }
 .ys-sheet .ys-field.ys-field-xp input {
-  width: 58px;
-  font-size: 16px;
+  width: 52px;
+  font-size: 15px;
   font-weight: 700;
   padding: 1px 3px;
   border-color: var(--ys-border);
