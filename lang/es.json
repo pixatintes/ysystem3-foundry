@@ -289,7 +289,7 @@
       "PowerDifficultyTitle": "8, 12 o 16",
       "RemovePowerTitle": "Eliminar poder",
       "PowerDescription": "Descripción / efectos",
-      "PowerDetails": "Preparación, tiempo, duración y coste",
+      "PowerDetails": "Otros detalles",
       "NoPowers": "Sin poderes. Pulsa «Añadir poder».",
       "EquipmentTitle": "Equipo y pertenencias",
       "EquipmentPlaceholder": "Objetos que lleva encima y equipo de viaje...",
@@ -333,7 +333,7 @@
       "PowerDamage": "Daño fijo",
       "PowerDamageTitle": "Daño fijo del poder (0 = sin daño automatizado); si el poder tiene éxito, la tarjeta muestra un botón para aplicarlo al objetivo o mostrarlo en el chat si no hay ninguno.",
       "PowerExtraCost": "Coste extra",
-      "PowerExtraCostTitle": "Coste extraordinario en Puntos de Poder (además del coste por DC)",
+      "PowerExtraCostTitle": "Coste extraordinario en Puntos de Poder (automatismo: se suma al coste por DC)",
       "ProezaWord": "proeza",
       "RecoverPower": "Recuperar Poder (8 h)",
       "RecoverPowerTitle": "Recuperar Puntos de Poder con 8 h de sueño (100 %) o 4 h (50 %)",
@@ -358,7 +358,11 @@
       "ProfileNarrativeTitle": "Descripciones y trasfondo",
       "EmptyField": "Sin definir",
       "EditInProfileTitle": "Clic para editarlo en Perfil",
-      "ExperienceTitle": "Puntos de Experiencia (XP)"
+      "ExperienceTitle": "Puntos de Experiencia (XP)",
+      "PowerPreparation": "Necesidades de preparación",
+      "PowerCastingTime": "Tiempo de lanzamiento",
+      "PowerDuration": "Duración",
+      "PowerExpiry": "Caducidad"
     },
     "Dialog": {
       "Roll": "Tirar",
@@ -371,7 +375,7 @@
       "Recuerdo": "Recuerdo cuando…: +2D (1/sesión)",
       "PenExtra": "Penalización en dados",
       "PenExtraGeneric": "Penalización en dados (desenfundar, etc.)",
-      "OtherMods": "Otros modificadores al resultado (+/−)",
+      "OtherMods": "Otros modificadores",
       "Skill": {
         "Title": "{label} ({attr}) — Tirada de habilidad",
         "NoteBase": "<b>{label} ({attr})</b> · Dados base: <b>{dice}D6</b> + atributo <b>{attr} {value}</b>",
@@ -449,9 +453,9 @@
         "ManualArmor": "Armadura del objetivo (manual)"
       },
       "DarknessSkill": "Oscuridad ({delta} a la DC)",
-      "HelpDice": "Dados prestados por ayuda (Ayudar): +1D cada uno",
-      "HelpersAtk": "Colaboradores (acción combinada, hasta 6): +2 cada uno, máx. +10",
-      "HelpersSkill": "Colaboradores (acción combinada): +2 cada uno, máx. +10",
+      "HelpDice": "Dados por ayuda (Ayudar)",
+      "HelpersAtk": "Colaboradores",
+      "HelpersSkill": "Colaboradores",
       "NoProezas": "sin proezas",
       "PNJNoProezas": "los PNJ no tienen proezas",
       "PNJNoRecuerdo": "los PNJ no tienen Recuerdo",
@@ -461,9 +465,9 @@
       "ResourcesNotePJ": "Proezas: {proezas}/{max} · Recuerdo cuando…: {recuerdo} · Poder: {poder}",
       "ResourcesNotePNJ": "Poder: {poder}",
       "RollDamage": "Tirar daño",
-      "CollaboratorsNone": "Ningún colaborador (+0)",
-      "CollaboratorsOne": "1 colaborador (+2)",
-      "CollaboratorsMany": "{count} colaboradores (+{bonus})"
+      "CollaboratorsNone": "0 · Ninguno (+0)",
+      "CollaboratorsOne": "1 · 1 colaborador (+2)",
+      "CollaboratorsMany": "{count} · {count} colaboradores (+{bonus})"
     },
     "Card": {
       "Titles": {
@@ -750,6 +754,15 @@
       "Title": "Talentos",
       "TypeLabel": "Talento"
     },
-    "SheetNameClassic": "Hoja clásica (PJ)"
+    "SheetNameClassic": "Hoja clásica (PJ)",
+    "Difficulty": {
+      "VeryEasy": "Muy fácil",
+      "Easy": "Fácil",
+      "Medium": "Media",
+      "Challenging": "Desafiante",
+      "Hard": "Difícil",
+      "VeryHard": "Muy difícil",
+      "Extreme": "Extrema"
+    }
   }
 }

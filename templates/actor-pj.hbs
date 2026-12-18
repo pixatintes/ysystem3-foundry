@@ -393,6 +393,20 @@
             </label>
             <button type="button" class="ys-btn ys-btn-icon ys-btn-del" data-action="removePoder" data-index="{{index}}" title="{{ysT 'Sheet.RemovePowerTitle'}}"><i class="fa-solid fa-trash"></i></button>
           </div>
+          <div class="ys-poder-lore">
+            <label class="ys-field"><span>{{ysT "Sheet.PowerPreparation"}}</span>
+              <input type="text" name="system.poderes.{{index}}.preparacion" value="{{preparacion}}"/>
+            </label>
+            <label class="ys-field"><span>{{ysT "Sheet.PowerCastingTime"}}</span>
+              <input type="text" name="system.poderes.{{index}}.tiempo_lanzamiento" value="{{tiempo_lanzamiento}}"/>
+            </label>
+            <label class="ys-field"><span>{{ysT "Sheet.PowerDuration"}}</span>
+              <input type="text" name="system.poderes.{{index}}.duracion" value="{{duracion}}"/>
+            </label>
+            <label class="ys-field"><span>{{ysT "Sheet.PowerExpiry"}}</span>
+              <input type="text" name="system.poderes.{{index}}.caducidad" value="{{caducidad}}"/>
+            </label>
+          </div>
           <div class="ys-poder-extra">
             <label class="ys-poder-dif" title="{{ysT 'Sheet.PowerExtraCostTitle'}}">{{ysT "Sheet.PowerExtraCost"}}
               <input type="number" name="system.poderes.{{index}}.coste_extra" value="{{coste_extra}}" min="0" step="1"/>

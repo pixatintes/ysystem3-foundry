@@ -289,7 +289,7 @@
       "PowerDifficultyTitle": "8, 12 o 16",
       "RemovePowerTitle": "Eliminar poder",
       "PowerDescription": "Descripció / efectes",
-      "PowerDetails": "Preparació, temps, duració i cost",
+      "PowerDetails": "Altres detalls",
       "NoPowers": "Sense poders. Prem «Afegir poder».",
       "EquipmentTitle": "Equip i pertinences",
       "EquipmentPlaceholder": "Objectes que porta a sobre i equip de viatge...",
@@ -333,7 +333,7 @@
       "PowerDamage": "Dany fix",
       "PowerDamageTitle": "Dany fix del poder (0 = sense dany automatitzat); si el poder té èxit, la targeta mostra un botó per aplicar-lo a l'objectiu o mostrar-lo al xat si no n'hi ha cap.",
       "PowerExtraCost": "Cost extra",
-      "PowerExtraCostTitle": "Cost extraordinari en Punts de Poder (a més del cost per DC)",
+      "PowerExtraCostTitle": "Cost extraordinari en Punts de Poder (automatisme: se suma al cost per DC)",
       "ProezaWord": "proesa",
       "RecoverPower": "Recuperar Poder (8 h)",
       "RecoverPowerTitle": "Recuperar Punts de Poder amb 8 h de son (100 %) o 4 h (50 %)",
@@ -358,7 +358,11 @@
       "ProfileNarrativeTitle": "Descripcions i rerefons",
       "EmptyField": "Sense definir",
       "EditInProfileTitle": "Clic per editar-ho a Perfil",
-      "ExperienceTitle": "Punts d'Experiència (XP)"
+      "ExperienceTitle": "Punts d'Experiència (XP)",
+      "PowerPreparation": "Necessitats de preparació",
+      "PowerCastingTime": "Temps de llançament",
+      "PowerDuration": "Duració",
+      "PowerExpiry": "Caducitat"
     },
     "Dialog": {
       "Roll": "Tirar",
@@ -371,7 +375,7 @@
       "Recuerdo": "Record quan…: +2D (1/sessió)",
       "PenExtra": "Penalització en daus",
       "PenExtraGeneric": "Penalització en daus (desembainar, etc.)",
-      "OtherMods": "Altres modificadors al resultat (+/−)",
+      "OtherMods": "Altres modificadors",
       "Skill": {
         "Title": "{label} ({attr}) — Tirada d'habilitat",
         "NoteBase": "<b>{label} ({attr})</b> · Daus base: <b>{dice}D6</b> + atribut <b>{attr} {value}</b>",
@@ -449,9 +453,9 @@
         "ManualArmor": "Armadura de l'objectiu (manual)"
       },
       "DarknessSkill": "Foscor ({delta} a la DC)",
-      "HelpDice": "Daus prestats per ajuda (Ajudar): +1D cadascun",
-      "HelpersAtk": "Col·laboradors (acció combinada, fins a 6): +2 cadascun, màx. +10",
-      "HelpersSkill": "Col·laboradors (acció combinada): +2 cadascun, màx. +10",
+      "HelpDice": "Daus per ajuda (Ajudar)",
+      "HelpersAtk": "Col·laboradors",
+      "HelpersSkill": "Col·laboradors",
       "NoProezas": "sense proeses",
       "PNJNoProezas": "els PNJ no tenen proeses",
       "PNJNoRecuerdo": "els PNJ no tenen Recuerdo",
@@ -461,9 +465,9 @@
       "ResourcesNotePJ": "Proeses: {proezas}/{max} · Recuerdo quan…: {recuerdo} · Poder: {poder}",
       "ResourcesNotePNJ": "Poder: {poder}",
       "RollDamage": "Tirar dany",
-      "CollaboratorsNone": "Cap col·laborador (+0)",
-      "CollaboratorsOne": "1 col·laborador (+2)",
-      "CollaboratorsMany": "{count} col·laboradors (+{bonus})"
+      "CollaboratorsNone": "0 · Cap (+0)",
+      "CollaboratorsOne": "1 · 1 col·laborador (+2)",
+      "CollaboratorsMany": "{count} · {count} col·laboradors (+{bonus})"
     },
     "Card": {
       "Titles": {
@@ -750,6 +754,15 @@
       "Title": "Talents",
       "TypeLabel": "Talent"
     },
-    "SheetNameClassic": "Fitxa clàssica (PJ)"
+    "SheetNameClassic": "Fitxa clàssica (PJ)",
+    "Difficulty": {
+      "VeryEasy": "Molt fàcil",
+      "Easy": "Fàcil",
+      "Medium": "Mitjana",
+      "Challenging": "Desafiador",
+      "Hard": "Difícil",
+      "VeryHard": "Molt difícil",
+      "Extreme": "Extrema"
+    }
   }
 }

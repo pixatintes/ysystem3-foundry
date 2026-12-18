@@ -471,14 +471,14 @@ async function openSimpleCombatDialog({ actor, title, targetName, dc, dcLabel, a
     manualDc
       ? { type: "note", label: t("Combat.ManualTargetNote") }
       : { type: "note", label: t("Combat.DCObjective", { target: targetName, dc }) + " · " + dcLabel },
-    ...(manualDc ? [{ type: "number", name: "manualDc", label: t("Combat.ManualDC"), value: dc, min: 1 }] : []),
+    ...(manualDc ? [rolls.difficultyFieldFor("manualDc", "Combat.ManualDC", dc)] : []),
     { type: "note", label: note },
     { type: "note", label: rolls.resourcesNoteFor(actor) },
     rolls.collaboratorFieldFor("Dialog.HelpersSkill"),
     rolls.proezaFieldFor(actor, "Dialog.SpendProezaNoCrit"),
     rolls.recuerdoFieldFor(actor),
-    { type: "number", name: "penExtra", label: t("Dialog.PenExtraGeneric"), value: 0, min: 0 },
-    { type: "number", name: "bonus", label: t("Dialog.OtherMods"), value: 0 }
+    rolls.penaltyDiceFieldFor("Dialog.PenExtraGeneric"),
+    rolls.modifierFieldFor("Dialog.OtherMods")
   ];
   const opts = await rolls.openRollDialog({ title, fields });
   if (!opts) return null;

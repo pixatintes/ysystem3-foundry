@@ -162,6 +162,10 @@ export class YsystemActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) 
       atributo: p.atributo,
       atributoLabel: ATTRIBUTES[p.atributo] ? attrAbbr(p.atributo) : p.atributo,
       dificultad: p.dificultad,
+      preparacion: p.preparacion || "",
+      tiempo_lanzamiento: p.tiempo_lanzamiento || "",
+      duracion: p.duracion || "",
+      caducidad: p.caducidad || "",
       coste_extra: Number(p.coste_extra) || 0,
       dano: Number(p.dano) || 0,
       descripcion: p.descripcion,
@@ -304,7 +308,7 @@ export class YsystemActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) 
   static async onAddPoder(event) {
     event.preventDefault();
     const poderes = foundry.utils.deepClone(this.actor.system.poderes ?? []);
-    poderes.push({ nombre: t("Sheet.NewPower"), tipo: "", atributo: "int", dificultad: 8, coste_extra: 0, dano: 0, descripcion: "", detalles: "" });
+    poderes.push({ nombre: t("Sheet.NewPower"), tipo: "", atributo: "int", dificultad: 8, preparacion: "", tiempo_lanzamiento: "", duracion: "", caducidad: "", coste_extra: 0, dano: 0, descripcion: "", detalles: "" });
     await this.actor.update({ "system.poderes": poderes });
     this.render();
   }

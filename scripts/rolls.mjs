@@ -114,7 +114,13 @@ function buildDialogContent(fields) {
     } else if (f.type === "number") {
       html += `<label>${escapeAttr(f.label)}</label><input type="number" name="${f.name}" value="${escapeAttr(f.value ?? 0)}" step="${f.step ?? 1}" ${f.min !== undefined ? `min="${f.min}"` : ""} ${f.max !== undefined ? `max="${f.max}"` : ""}${dis(f)}/>`;
     } else if (f.type === "select") {
-      html += `<label>${escapeAttr(f.label)}</label><select name="${f.name}"${dis(f)}>${(f.options ?? []).map(o => `<option value="${escapeAttr(o.value)}" ${String(o.value) === String(f.value) ? "selected" : ""}>${escapeAttr(o.label)}</option>`).join("")}</select>`;
+      const selClass = f.className ? ` class="${escapeAttr(f.className)}"` : "";
+      const opts = (f.options ?? []).map(o => {
+        const optClass = o.className ? ` class="${escapeAttr(o.className)}"` : "";
+        const optTone = o.tone ? ` data-tone="${escapeAttr(o.tone)}"` : "";
+        return `<option value="${escapeAttr(o.value)}"${optClass}${optTone} ${String(o.value) === String(f.value) ? "selected" : ""}>${escapeAttr(o.label)}</option>`;
+      }).join("");
+      html += `<label>${escapeAttr(f.label)}</label><select name="${f.name}"${selClass}${dis(f)}>${opts}</select>`;
     } else {
       html += `<label>${escapeAttr(f.label)}</label><input type="text" name="${f.name}" value="${escapeAttr(f.value ?? "")}"${dis(f)}/>`;
     }
@@ -166,6 +172,7 @@ export async function openRollDialog({ title, fields, okLabel = t("Dialog.Roll")
       const form = dialog.element?.querySelector("form") ?? dialog.form ?? dialog.element;
       enhanceNumberInputs(dialog.element);
       bindDialogAdjustments(fields, form);
+      bindDifficultySelects(dialog.element);
       if (onRender) { try { onRender(dialog, form); } catch (err) { console.warn("Ysystem3 | Error en onRender del diálogo", err); } }
     },
     buttons: [
@@ -321,6 +328,95 @@ export function collaboratorFieldFor(labelKey, value = 0) {
   return { type: "select", name: "ayuda", label: t(labelKey), value: normalized, options: collaboratorOptions() };
 }
 
+/** Escala de dificultat 5–25 amb trams i colors (el tram mitjà queda neutre/blanc). */
+const DIFFICULTY_BANDS = [
+  { min: 5, max: 6, tone: "very-easy", label: "Difficulty.VeryEasy" },
+  { min: 7, max: 8, tone: "easy", label: "Difficulty.Easy" },
+  { min: 9, max: 10, tone: "medium", label: "Difficulty.Medium" },
+  { min: 11, max: 13, tone: "challenging", label: "Difficulty.Challenging" },
+  { min: 14, max: 17, tone: "hard", label: "Difficulty.Hard" },
+  { min: 18, max: 21, tone: "very-hard", label: "Difficulty.VeryHard" },
+  { min: 22, max: 25, tone: "extreme", label: "Difficulty.Extreme" }
+];
+
+function difficultyBand(value) {
+  return DIFFICULTY_BANDS.find(b => value >= b.min && value <= b.max) ?? null;
+}
+
+export function difficultyFieldFor(name, labelKey, value = getDC(), extraValue = null) {
+  let current = Number(value);
+  current = Number.isFinite(current) && current > 0 ? Math.floor(current) : Math.max(1, Math.floor(Number(getDC()) || 10));
+  const values = new Set();
+  for (let v = 5; v <= 25; v++) values.add(v);
+  // Si un valor antic (DC desat o dificultat d'un poder) cau fora de 5–25, s'afig perquè no es trenque res
+  if (current < 5 || current > 25) values.add(current);
+  const extra = Number(extraValue);
+  if (Number.isFinite(extra) && extra > 0 && (extra < 5 || extra > 25)) values.add(Math.floor(extra));
+  const options = Array.from(values).sort((a, b) => a - b).map(v => {
+    const band = difficultyBand(v);
+    const tone = band?.tone ?? "medium";
+    return {
+      value: String(v),
+      label: band ? `${v} · ${t(band.label)}` : `${v}`,
+      className: `ys-diff-opt ys-diff-${tone}`,
+      tone
+    };
+  });
+  return { type: "select", name, label: t(labelKey), value: String(current), options, className: "ys-difficulty-select" };
+}
+
+export function bindDifficultySelects(root) {
+  if (!root) return;
+  for (const sel of root.querySelectorAll("select.ys-difficulty-select")) {
+    const update = () => {
+      const opt = sel.selectedOptions?.[0] ?? sel.options?.[sel.selectedIndex];
+      sel.dataset.tone = opt?.dataset?.tone ?? "medium";
+    };
+    sel.addEventListener("change", update);
+    update();
+  }
+}
+
+function helpDiceOptions() {
+  return Array.from({ length: 6 }, (_, n) => ({ value: String(n), label: `${n}D` }));
+}
+
+export function helpDiceFieldFor(value = 0) {
+  const normalized = String(clamp(Math.floor(Number(value) || 0), 0, 5));
+  return { type: "select", name: "ayudaDados", label: t("Dialog.HelpDice"), value: normalized, options: helpDiceOptions() };
+}
+
+function declaredDiceOptions() {
+  return Array.from({ length: 6 }, (_, n) => ({ value: String(n), label: n === 0 ? "0" : `${n}D` }));
+}
+
+export function declaredDiceFieldFor(name, labelKey, value = 0) {
+  const normalized = String(clamp(Math.floor(Number(value) || 0), 0, 5));
+  return { type: "select", name, label: t(labelKey), value: normalized, options: declaredDiceOptions() };
+}
+
+function penaltyDiceOptions() {
+  return Array.from({ length: 6 }, (_, n) => ({ value: String(n), label: n === 0 ? "0" : `−${n}D` }));
+}
+
+export function penaltyDiceFieldFor(labelKey, value = 0) {
+  const normalized = String(clamp(Math.floor(Number(value) || 0), 0, 5));
+  return { type: "select", name: "penExtra", label: t(labelKey), value: normalized, options: penaltyDiceOptions() };
+}
+
+function modifierOptions() {
+  const options = [];
+  for (let n = -10; n <= 10; n++) {
+    options.push({ value: String(n), label: n > 0 ? `+${n}` : (n < 0 ? `−${Math.abs(n)}` : "0") });
+  }
+  return options;
+}
+
+export function modifierFieldFor(labelKey = "Dialog.OtherMods", value = 0) {
+  const normalized = String(clamp(Math.trunc(Number(value) || 0), -10, 10));
+  return { type: "select", name: "bonus", label: t(labelKey), value: normalized, options: modifierOptions() };
+}
+
 /** Nota HTML con los dados base, el atributo y las penalizaciones (habilidad y ataque) */
 function diceSummaryNote(actor, skillKey, armorPen) {
   const meta = SKILLS[skillKey];
@@ -382,14 +478,14 @@ export function defaultSkillDialogFields(actor, skillKey) {
   ];
   if (delta) fields.push({ type: "checkbox", name: "foscor", label: t("Dialog.DarknessSkill", { delta: fmtSigned(delta) }), value: false, adjusts: "dc", adjust: delta });
   fields.push(
-    { type: "number", name: "dc", label: t("Dialog.DC"), value: getDC(), min: 1 },
+    difficultyFieldFor("dc", "Dialog.DC", getDC()),
     { type: "checkbox", name: "profesion", label: t("Dialog.IsProfession"), value: false },
     collaboratorFieldFor("Dialog.HelpersSkill"),
-    { type: "number", name: "ayudaDados", label: t("Dialog.HelpDice"), value: 0, min: 0, max: 5 },
+    helpDiceFieldFor(),
     proezaField(actor, "Dialog.SpendProezaNoCrit"),
     recuerdoField(actor),
-    { type: "number", name: "penExtra", label: t("Dialog.PenExtraGeneric"), value: 0, min: 0 },
-    { type: "number", name: "bonus", label: t("Dialog.OtherMods"), value: 0 }
+    penaltyDiceFieldFor("Dialog.PenExtraGeneric"),
+    modifierFieldFor("Dialog.OtherMods")
   );
   return fields;
 }
@@ -539,8 +635,8 @@ export function openResistanceRoll(actor, kind, preset = {}) {
   }
   fields.push(
     recuerdoField(actor),
-    { type: "number", name: "penExtra", label: t("Dialog.PenExtra"), value: 0, min: 0 },
-    { type: "number", name: "bonus", label: t("Dialog.OtherMods"), value: 0 },
+    penaltyDiceFieldFor("Dialog.PenExtra"),
+    modifierFieldFor("Dialog.OtherMods"),
     { type: "checkbox", name: "critOpcional", label: t("Dialog.Resistance.OptionalCrits"), value: false }
   );
   return openRollDialog({ title: t("Dialog.Resistance.Title", { label }), fields }).then(opts => {
@@ -809,8 +905,8 @@ export async function openMagicRoll(actor) {
   fields.push(
     proezaField(actor, "Dialog.SpendProeza"),
     recuerdoField(actor),
-    { type: "number", name: "penExtra", label: t("Dialog.PenExtra"), value: 0, min: 0 },
-    { type: "number", name: "bonus", label: t("Dialog.OtherMods"), value: 0 }
+    penaltyDiceFieldFor("Dialog.PenExtra"),
+    modifierFieldFor("Dialog.OtherMods")
   );
 
   const opts = await openRollDialog({
@@ -1285,11 +1381,11 @@ export async function openAttackRoll(actor, index) {
   fields.push(
     { type: "checkbox", name: "profesion", label: t("Dialog.IsProfession"), value: false },
     collaboratorFieldFor("Dialog.HelpersAtk"),
-    { type: "number", name: "ayudaDados", label: t("Dialog.HelpDice"), value: 0, min: 0, max: 5 },
+    helpDiceFieldFor(),
     proezaField(actor, "Dialog.SpendProeza"),
     recuerdoField(actor),
-    { type: "number", name: "penExtra", label: t("Dialog.Attack.PenExtra"), value: 0, min: 0 },
-    { type: "number", name: "apuntar", label: t(apuntarMultiplicador(arma) === 2 ? "Dialog.Attack.ApuntarRanged" : "Dialog.Attack.ApuntarMelee"), value: 0, min: 0, max: 5 }
+    penaltyDiceFieldFor("Dialog.Attack.PenExtra"),
+    declaredDiceFieldFor("apuntar", apuntarMultiplicador(arma) === 2 ? "Dialog.Attack.ApuntarRanged" : "Dialog.Attack.ApuntarMelee", 0)
   );
   // Les opcions lligades al token objectiu (noquejar, ràfega, cobertura, foscor) només apareixen si hi ha objectiu seleccionat.
   if (hasTarget && skillKey === "lucha") fields.push({ type: "checkbox", name: "noquear", label: t("Dialog.Attack.Knockout"), value: false });
@@ -1304,7 +1400,7 @@ export async function openAttackRoll(actor, index) {
     });
   }
   if (hasTarget) fields.push({ type: "checkbox", name: "foscor", label: t("Dialog.Attack.Darkness"), value: false });
-  fields.push({ type: "number", name: "bonus", label: t("Dialog.OtherMods"), value: 0 });
+  fields.push(modifierFieldFor("Dialog.OtherMods"));
   const opts = await openRollDialog({
     title: t("Dialog.Attack.Title", { weapon: arma.nombre }),
     fields, width: 500,
@@ -1636,8 +1732,8 @@ export async function openDamageRoll(actor, index, overrides = {}) {
     ...(noquear ? [{ type: "note", label: t("Dialog.Damage.KnockoutNote") }] : []),
     ...(defaultApuntar > 0 ? [{ type: "note", label: t("Dialog.Damage.LastApuntar", { dice: defaultApuntar, bonus: defaultApuntar * apuntarMult }) }] : []),
     ...(manualTarget ? [{ type: "number", name: "manualArmor", label: t("Dialog.Damage.ManualArmor"), value: armor, min: 0 }] : []),
-    { type: "number", name: "proezasDano", label: t(maxProezasBase === 3 ? "Dialog.Damage.ProezasFirearm" : "Dialog.Damage.Proezas", { max: maxProezas }), value: 0, min: 0, max: maxProezas, disabled: maxProezas <= 0 },
-    ...(noquear ? [] : [{ type: "number", name: "apuntar", label: t(apuntarMult === 2 ? "Dialog.Damage.ApuntarRanged" : "Dialog.Damage.ApuntarMelee"), value: defaultApuntar, min: 0, max: 5 }]),
+    { type: "select", name: "proezasDano", label: t(maxProezasBase === 3 ? "Dialog.Damage.ProezasFirearm" : "Dialog.Damage.Proezas", { max: maxProezas }), value: "0", options: Array.from({ length: maxProezas + 1 }, (_, n) => ({ value: String(n), label: String(n) })), disabled: maxProezas <= 0 },
+    ...(noquear ? [] : [declaredDiceFieldFor("apuntar", apuntarMult === 2 ? "Dialog.Damage.ApuntarRanged" : "Dialog.Damage.ApuntarMelee", defaultApuntar)]),
     { type: "checkbox", name: "critico", label: t("Dialog.Damage.Crit"), value: defaultCritico }
   ];
   const opts = await openRollDialog({
