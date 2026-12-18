@@ -2,7 +2,7 @@
   "id": "ysystem3",
   "title": "Ysystem3",
   "description": "Sistema no oficial de Ysystem3 (3a edición, Walhalla Ediciones) para Foundry VTT: ficha de PJ y PNJ, tiradas de habilidad y resistencia, iniciativa, combate y magia. Interfaz en catalán y español.",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "compatibility": {
     "minimum": "13.332",
     "verified": "13.351"

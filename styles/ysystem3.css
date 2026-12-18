@@ -120,6 +120,8 @@
   gap: 1px;
   min-width: 0;
   min-height: 0;
+  height: auto;
+  max-height: none;
   padding: 0 2px 2px;
   margin: 0;
   border: none;
@@ -160,6 +162,18 @@
   color: var(--ys-muted);
   opacity: 0.7;
   font-style: italic;
+}
+/* Defectes: la previsualització de la capçalera pot ocupar dues línies */
+.ys-head-preview.ys-preview-double .ys-preview-value {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.15;
+  max-height: calc(1.15em * 2);
 }
 
 /* Columna esquerra de la capçalera: retrat + Experiència amb fletxetes com Salut/Estabilitat */
