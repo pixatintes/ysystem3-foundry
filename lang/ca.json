@@ -762,6 +762,11 @@
       "Hard": "Difícil",
       "VeryHard": "Molt difícil",
       "Extreme": "Extrema"
+    },
+    "Help": {
+      "GMFirst": "Demanar al DJ que obri les ajudes primer.",
+      "NotFound": "No s'ha trobat l'ajuda sol·licitada.",
+      "CreateError": "No s'han pogut crear les ajudes (cal ser DJ)."
     }
   }
 }

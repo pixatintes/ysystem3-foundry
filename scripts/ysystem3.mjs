@@ -4,6 +4,7 @@ import { YsystemActorSheet } from "./actor-sheet.mjs";
 import { YsystemTalentoSheet } from "./item-sheet.mjs";
 import * as rolls from "./rolls.mjs";
 import * as mechanics from "./mechanics.mjs";
+import * as help from "./help.mjs";
 import * as i18n from "./i18n.mjs";
 
 const SYSTEM_ID = "ysystem3";
@@ -147,6 +148,13 @@ Hooks.once("init", () => {
     type: Number,
     default: 0
   });
+  // Control interno: botons d'ajuda ja assignats a la barra d'accés directe (por cliente)
+  game.settings.register(SYSTEM_ID, "helpHotbarVersion", {
+    scope: "client",
+    config: false,
+    type: Number,
+    default: 0
+  });
 
   // Carga de diccionarios (catalán / español) y aplicación del idioma configurado
   i18n.loadTranslations().then(lang => console.log(`Ysystem3 | Idioma activo: ${lang}`));
@@ -170,6 +178,8 @@ Hooks.once("ready", () => {
   migrateExistingActorsPower();
   // Migración: restablecer la DC base por cliente al valor por defecto (10)
   migrateStoredDC();
+  // Ajudes: Journal amb els noms en castellà, macros del món i botons 1-3 de la barra
+  help.initializeHelp();
 
   // API pública para macros y pruebas: game.ysystem3.*
   game.ysystem3 = {
@@ -190,6 +200,7 @@ Hooks.once("ready", () => {
     saveDC: rolls.saveDC,
     getLanguage: i18n.getLanguage,
     t: i18n.t,
+    openHelp: help.openHelp,
     mechanics: {
       startSession: mechanics.startSession,
       spendGuion: mechanics.spendGuion,
