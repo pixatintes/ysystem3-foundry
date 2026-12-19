@@ -13,7 +13,15 @@
       "DC": {
         "Name": "Dificultat base (DC)",
         "Hint": "Dificultat per defecte que apareix als diàlegs de tirada d'habilitat i màgia."
+      },
+      "CritProeza": {
+        "Name": "Proesa per crític automàtica",
+        "Hint": "Si està activat, qualsevol crític d'un PJ dona +1 proesa. Si es desactiva, el DJ pot lliurar la proesa des del botó de la targeta."
       }
+    },
+    "Packs": {
+      "talentos": "Talents",
+      "ajudes": "Accessos ràpids"
     },
     "Notifications": {
       "LanguageChanged": "Ysystem3: idioma canviat a {language}.",
@@ -26,6 +34,9 @@
       "AttackNotHit": "Aquest atac no ha impactat.",
       "CannotReroll": "Aquesta tirada no es pot repetir (només tirades fallades no repetides).",
       "CritConverted": "Crític convertit en fallada simple: {actor} gasta totes les seves proeses ({proezas}).",
+      "CritGranted": "{actor} rep +1 proesa pel crític (lliurada pel DJ).",
+      "CritOnlyPNJ": "Només es pot convertir l'èxit crític d'un PNJ.",
+      "DefendAlready": "{actor} ja s'ha defensat completament aquest torn.",
       "EndTurnDone": "Bonus temporals de {actor} netejats (final de torn).",
       "GMOnly": "Només el DJ pot fer aquesta acció.",
       "GuionAlreadyUsed": "Aquest personatge ja ha gastat el punt de guió aquesta sessió.",
@@ -157,6 +168,7 @@
     "Sheet": {
       "PortraitTitle": "{name} (clic per canviar el retrat)",
       "NamePlaceholder": "Nom del personatge",
+    "NotesLabel": "Notes",
       "ProfessionLabel": "Professió / perfil (+3)",
       "ProfessionPlaceholder": "Professió o perfil sociolaboral",
       "MotivationLabel": "Motivació",
@@ -494,6 +506,7 @@
         "Attribute": "Atribut {attr}",
         "Profession": "Professió",
         "Help": "Ajuda",
+        "HelpDice": "Daus d'ajuda",
         "OtherMods": "Altres modificadors",
         "ResistValue": "Valor de Resistència",
         "PowerAttr": "Atribut del poder",
@@ -607,6 +620,8 @@
         "DefectGraveTitle": "Activar el defecte greu de l'actor: repetir amb −1D i donar +1 proesa",
         "DefectLeve": "DJ: defecte lleu",
         "DefectLeveTitle": "Activar el defecte lleu de l'actor: repetir la tirada (1/sessió)",
+        "GrantCritProeza": "DJ: lliurar proesa pel crític",
+        "GrantCritProezaTitle": "Lliurar +1 proesa al personatge per aquest crític (una sola vegada)",
         "RerollProeza": "Repetir amb 1 proesa",
         "RerollProezaTitle": "Gastar 1 proesa per repetir els daus triats (no pot fer crític)",
         "TargetFort2D": "RF objectiu (2D)",

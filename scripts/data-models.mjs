@@ -45,6 +45,7 @@ export class YsystemActorData extends foundry.abstract.TypeDataModel {
       recuerdo_usado: new fields.BooleanField({ required: true, initial: false }),
       guion_usado: new fields.BooleanField({ required: true, initial: false }),
       defecto_leve_usado: new fields.BooleanField({ required: true, initial: false }),
+      defensa_completa_usada: new fields.BooleanField({ required: true, initial: false }),
 
       // Umbrales de Resistencia ya tirados en la sesión (16, 11, 7, 4, 2)
       umbrales_rf: thresholdsField(),
@@ -106,12 +107,31 @@ export class YsystemActorData extends foundry.abstract.TypeDataModel {
     };
   }
 
-  /** Al crear un actor, los Puntos de Poder iniciales = 3 × dados de Magia/Psionica + Perspicacia. */
+  /** Al crear un actor, inicializa los recursos según las fórmulas del reglamento. */
   async _preCreate(data, options, user) {
+    const a = this.attributes ?? {};
+    const car = Number(a.car) || 0;
+    const fue = Number(a.fue) || 0;
+    const int = Number(a.int) || 0;
+    const per = Number(a.per) || 0;
+    const magia = Number(this.magia) || 0;
+    const aplomo = car + int + 5;
+    const perspicacia = int + per + 5;
+    const poderMax = 3 * magia + perspicacia;
+    const proezasMax = Math.floor((fue + int) / 2) + 3;
+    const saludMax = fue * 2 + 16;
+    const estabilidadMax = aplomo + 11;
+
     const updates = { "flags.ysystem3.poderInicializado": true };
-    if ((Number(this.poder?.value) || 0) <= 0) {
-      const perspicacia = (Number(this.attributes?.int) || 0) + (Number(this.attributes?.per) || 0) + 5;
-      updates["system.poder.value"] = 3 * (Number(this.magia) || 0) + perspicacia;
+    if ((Number(this.poder?.value) || 0) <= 0) updates["system.poder.value"] = poderMax;
+    if ((Number(this.proezas?.value) || 0) === 3) updates["system.proezas.value"] = proezasMax;
+    if ((Number(this.salud?.max) || 0) === 16) {
+      updates["system.salud.max"] = saludMax;
+      updates["system.salud.value"] = saludMax;
+    }
+    if ((Number(this.estabilidad?.max) || 0) === 16) {
+      updates["system.estabilidad.max"] = estabilidadMax;
+      updates["system.estabilidad.value"] = estabilidadMax;
     }
     try { this.parent?.updateSource?.(updates); } catch { /* sin padre */ }
   }

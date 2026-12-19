@@ -148,6 +148,15 @@ Hooks.once("init", () => {
     type: Number,
     default: 0
   });
+  // Proesa per crític: automàtica (reglament) o lliurada pel DJ des de la targeta
+  game.settings.register(SYSTEM_ID, "critProezaAutomatica", {
+    name: "YSYSTEM3.Settings.CritProeza.Name",
+    hint: "YSYSTEM3.Settings.CritProeza.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true
+  });
   // Control interno: botons d'ajuda ja assignats a la barra d'accés directe (por cliente)
   game.settings.register(SYSTEM_ID, "helpHotbarVersion", {
     scope: "client",

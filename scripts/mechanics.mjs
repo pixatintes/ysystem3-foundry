@@ -47,15 +47,32 @@ function canModify(actor) { return !!actor && (actor.isOwner || game.user.isGM);
 /* ========================================================================== */
 
 const prevQueue = new WeakMap();
+const prevResources = new WeakMap();
 
 function vitalPathsPresent(obj) {
   return foundry.utils.hasProperty(obj, "system.salud.value") || foundry.utils.hasProperty(obj, "system.estabilidad.value");
 }
 
+function resourcesChanged(data) {
+  return foundry.utils.hasProperty(data, "system.attributes") || foundry.utils.hasProperty(data, "system.magia");
+}
+
 export function registerHooks() {
   Hooks.on("preUpdateActor", (actor, data, options, userId) => {
     if (userId && userId !== game.user.id) return;
-    if (!actor?.system || !vitalPathsPresent(data)) return;
+    if (!actor?.system) return;
+    if (resourcesChanged(data)) {
+      const d = actor.system.derived ?? {};
+      prevResources.set(actor, {
+        poderMax: Number(d.poderMax) || 0,
+        proezasMax: Number(d.proezasMax) || 0,
+        saludMax: Number(actor.system.salud?.max) || 0,
+        saludValue: Number(actor.system.salud?.value) || 0,
+        estabMax: Number(actor.system.estabilidad?.max) || 0,
+        estabValue: Number(actor.system.estabilidad?.value) || 0
+      });
+    }
+    if (!vitalPathsPresent(data)) return;
     // Solo encolar si la actualización realmente cambia algún valor vital (evita desalinear la cola)
     const newSalud = foundry.utils.getProperty(data, "system.salud.value");
     const newEstab = foundry.utils.getProperty(data, "system.estabilidad.value");
@@ -77,12 +94,48 @@ export function registerHooks() {
   Hooks.on("updateActor", (actor, changed, options, userId) => {
     // Ignorar actualitzacions d'altres clients abans de consumir la cua local
     if (userId !== game.user.id) return;
-    if (!actor?.system || !vitalPathsPresent(changed)) return;
+    if (!actor?.system) return;
+    const prevR = prevResources.get(actor);
+    if (prevR) {
+      prevResources.delete(actor);
+      syncInitialResources(actor, prevR).catch(err => console.warn("Ysystem3 | Error al sincronizar recursos iniciales", err));
+    }
+    if (!vitalPathsPresent(changed)) return;
     const q = prevQueue.get(actor);
     const prev = q?.shift();
     if (!prev) return;
     handleVitalChange(actor, prev).catch(err => console.warn("Ysystem3 | Error al comprobar umbrales", err));
   });
+}
+
+/** Mantener sincronizados los recursos "iniciales" cuando cambian atributos o Magia. */
+async function syncInitialResources(actor, prev) {
+  const d = actor.system.derived ?? {};
+  const updates = {};
+  const newPoder = Number(d.poderMax) || 0;
+  const newProezas = Number(d.proezasMax) || 0;
+  const newSalud = Math.max(0, Number(d.saludMaxSugerida) || 0);
+  const newEstab = Math.max(0, Number(d.estabilidadMaxSugerida) || 0);
+
+  if (newPoder !== prev.poderMax && (Number(actor.system.poder?.value) || 0) === prev.poderMax) {
+    updates["system.poder.value"] = newPoder;
+  }
+  if (newProezas !== prev.proezasMax && (Number(actor.system.proezas?.value) || 0) === prev.proezasMax) {
+    updates["system.proezas.value"] = newProezas;
+  }
+  if (newSalud !== prev.saludMax) {
+    updates["system.salud.max"] = newSalud;
+    if ((Number(actor.system.salud?.value) || 0) === prev.saludValue && prev.saludValue === prev.saludMax) {
+      updates["system.salud.value"] = newSalud;
+    }
+  }
+  if (newEstab !== prev.estabMax) {
+    updates["system.estabilidad.max"] = newEstab;
+    if ((Number(actor.system.estabilidad?.value) || 0) === prev.estabValue && prev.estabValue === prev.estabMax) {
+      updates["system.estabilidad.value"] = newEstab;
+    }
+  }
+  if (Object.keys(updates).length) await actor.update(updates);
 }
 
 async function handleVitalChange(actor, prev) {
@@ -191,7 +244,8 @@ export async function startSession(actor) {
     "system.defecto_leve_usado": false,
     "system.umbrales_rf": { u16: false, u11: false, u7: false, u4: false, u2: false },
     "system.umbrales_rm": { u16: false, u11: false, u7: false, u4: false, u2: false },
-    "system.bonos_temp": { agi: 0, aplomo: 0, perspicacia: 0 }
+    "system.bonos_temp": { agi: 0, aplomo: 0, perspicacia: 0 },
+    "system.defensa_completa_usada": false
   });
   ui.notifications.info(t("Notifications.SessionReset", { actor: actor.name }));
 }
@@ -256,7 +310,7 @@ export async function adjustTempBonus(actor, stat, delta = 3) {
 }
 
 export async function endTurn(actor) {
-  await actor.update({ "system.bonos_temp": { agi: 0, aplomo: 0, perspicacia: 0 } });
+  await actor.update({ "system.bonos_temp": { agi: 0, aplomo: 0, perspicacia: 0 }, "system.defensa_completa_usada": false });
   ui.notifications.info(t("Notifications.EndTurnDone", { actor: actor.name }));
 }
 
@@ -337,10 +391,15 @@ export async function helpAgility(actor) {
 }
 
 export async function defendFull(actor) {
+  if (!canModify(actor)) { ui.notifications.warn(t("Notifications.NotOwner")); return; }
+  if (actor.system.defensa_completa_usada) {
+    ui.notifications.warn(t("Notifications.DefendAlready", { actor: actor.name }));
+    return;
+  }
   const { dice } = await rollDice(1);
   const die = dice[0] ?? 1;
   const own = Number(actor.system.bonos_temp?.agi) || 0;
-  await actor.update({ "system.bonos_temp.agi": own + die });
+  await actor.update({ "system.bonos_temp.agi": own + die, "system.defensa_completa_usada": true });
   await sendNotice(actor, {
     title: t("Combat.DefendTitle"), actorName: actor.name, img: actor.img, noticeClass: "ys-chat-aviso",
     bodyHtml: esc(t("Combat.DefendBody", { actor: actor.name, value: die })),
@@ -474,6 +533,8 @@ async function openSimpleCombatDialog({ actor, title, targetName, dc, dcLabel, a
     ...(manualDc ? [rolls.difficultyFieldFor("manualDc", "Combat.ManualDC", dc)] : []),
     { type: "note", label: note },
     { type: "note", label: rolls.resourcesNoteFor(actor) },
+    { type: "checkbox", name: "profesion", label: t("Dialog.IsProfession"), value: false },
+    rolls.helpDiceFieldFor(),
     rolls.collaboratorFieldFor("Dialog.HelpersSkill"),
     rolls.proezaFieldFor(actor, "Dialog.SpendProezaNoCrit"),
     rolls.recuerdoFieldFor(actor),
@@ -557,17 +618,19 @@ async function resolveSimpleRoll(actor, skillKey, attrKey, opts, dc) {
   const proezaReq = !!opts.proeza && isPJ(actor) && proezasOf(actor) >= 1 && !recuerdoReq;
   const extraSource = recuerdoReq ? "recuerdo" : (proezaReq ? "proeza" : null);
   const extraDice = extraSource === "recuerdo" ? 2 : (extraSource === "proeza" ? 1 : 0);
+  const helpDice = clamp(Math.floor(Number(opts.ayudaDados) || 0), 0, 5);
   const armorPen = ARMOR_PENALTY_ATTRS.has(attrKey) ? d.penProteccion : 0;
   const penExtra = Math.max(0, Math.floor(Number(opts.penExtra) || 0));
   const penSalud = d.penSalud; const penPoder = d.penPoder || 0;
-  const rawDice = baseDice + extraDice - penSalud - armorPen - penExtra - penPoder;
+  const rawDice = baseDice + extraDice + helpDice - penSalud - armorPen - penExtra - penPoder;
   const diceCount = clamp(rawDice, 0, 5);
   const { dice } = await rollDice(diceCount);
   const diceSum = dice.reduce((a, b) => a + b, 0);
   const attrBonus = Number(sys.attributes[attrKey]) || 0;
   const ayudaBonus = Math.min(10, Math.max(0, Number(opts.ayuda) || 0) * 2);
+  const profBonus = opts.profesion ? 3 : 0;
   const bonus = Number(opts.bonus) || 0;
-  const total = diceSum + attrBonus + ayudaBonus + bonus;
+  const total = diceSum + attrBonus + ayudaBonus + profBonus + bonus;
   const sixes = dice.filter(v => v === 6).length;
   const isCrit = sixes >= 2;
   const isPifia = dice.length > 0 && dice.every(v => v === 1);
@@ -577,13 +640,15 @@ async function resolveSimpleRoll(actor, skillKey, attrKey, opts, dc) {
 
   if (proezaReq) await actor.update({ "system.proezas.value": Math.max(0, proezasOf(actor) - 1) });
   if (recuerdoReq) await actor.update({ "system.recuerdo_usado": true });
-  if (isCrit && isPJ(actor)) await actor.update({ "system.proezas.value": proezasOf(actor) + 1 });
+  if (isCrit && isPJ(actor) && rolls.critProezaAutomatica()) await actor.update({ "system.proezas.value": proezasOf(actor) + 1 });
 
   const rows = [
     { label: t("Card.Rows.Dice"), value: diceCount > 0 ? `${diceCount}D6 → [${dice.join(", ")}] = ${diceSum}` : "0D6 = 0" },
     { label: t("Card.Rows.Attribute", { attr: attrAbbr(attrKey) }), value: `${attrBonus >= 0 ? "+" : ""}${attrBonus}` }
   ];
+  if (profBonus) rows.push({ label: t("Card.Rows.Profession"), value: "+3" });
   if (ayudaBonus) rows.push({ label: t("Card.Rows.Help"), value: `+${ayudaBonus}` });
+  if (helpDice) rows.push({ label: t("Card.Rows.HelpDice"), value: `+${helpDice}D` });
   if (bonus) rows.push({ label: t("Card.Rows.OtherMods"), value: `${bonus >= 0 ? "+" : ""}${bonus}` });
   return { total, dice, rows, success, isCrit, isPifia, outcomeClass };
 }

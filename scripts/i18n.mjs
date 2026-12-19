@@ -109,4 +109,8 @@ export function registerHelpers() {
     const data = (options && typeof options === "object" && options.hash) ? options.hash : {};
     return t(key, data);
   });
+  Handlebars.registerHelper("ysCat", function (key) {
+    const k = { proezas: "Talentos.CatProezas", combate: "Talentos.CatCombate", mecanica: "Talentos.CatMecanica", social: "Talentos.CatSocial", especificos: "Talentos.CatEspecificos" }[key];
+    return k ? t(k) : (key ?? "");
+  });
 }

@@ -95,6 +95,11 @@ export async function saveDC(dc) {
   try { await game.settings.set(SYSTEM_ID, "dc", value); } catch { /* jugador sin permisos: se ignora */ }
 }
 
+/** La proesa per crític automàtica és configurable; si no, el DJ la lliura des de la targeta. */
+export function critProezaAutomatica() {
+  try { return game.settings.get(SYSTEM_ID, "critProezaAutomatica") !== false; } catch { return true; }
+}
+
 /* ========================================================================== */
 /*  DIÁLOGOS                                                                   */
 /* ========================================================================== */
@@ -158,6 +163,8 @@ function bindDialogAdjustments(fields, form) {
     chk.addEventListener("change", () => {
       const current = Number(target.value) || 0;
       target.value = String(current + (chk.checked ? delta : -delta));
+      // Avisar els selectors (p. ex. el de dificultat) perquè actualitzin el seu to/color
+      target.dispatchEvent(new Event("change", { bubbles: true }));
     });
   }
 }
@@ -451,8 +458,11 @@ function addRerollButton(buttons, state, outcomeClass, actor = null) {
   buttons.push({ action: "rerollProeza", label: t("Card.Buttons.RerollProeza"), icon: "fa-dice", cls: "ys-btn-roll", title: t("Card.Buttons.RerollProezaTitle") });
 }
 
-function addDefectButtons(buttons, actor, state) {
+function addDefectButtons(buttons, actor, state, outcomeClass = "") {
   if (!["skill", "attack", "magic"].includes(state.kind) || !isPJ(actor)) return;
+  if (outcomeClass === "critico" && !state.critProezaGranted && !critProezaAutomatica()) {
+    buttons.push({ action: "grantCritProeza", label: t("Card.Buttons.GrantCritProeza"), icon: "fa-star", cls: "ys-btn-gm", title: t("Card.Buttons.GrantCritProezaTitle") });
+  }
   buttons.push({ action: "defectGrave", label: t("Card.Buttons.DefectGrave"), icon: "fa-skull", cls: "ys-btn-gm", title: t("Card.Buttons.DefectGraveTitle") });
   if (!actor.system.defecto_leve_usado) {
     buttons.push({ action: "defectLeve", label: t("Card.Buttons.DefectLeve"), icon: "fa-clover", cls: "ys-btn-gm", title: t("Card.Buttons.DefectLeveTitle") });
@@ -496,7 +506,8 @@ export async function openSkillRoll(actor, skillKey) {
   const title = t("Dialog.Skill.Title", { label: skillLabel(skillKey), attr: attrAbbr(meta.attr) });
   const opts = await openRollDialog({ title, fields: defaultSkillDialogFields(actor, skillKey) });
   if (!opts) return null;
-  return rollSkill(actor, skillKey, opts);
+  // El diàleg ja ha ajustat la DC amb la casella de foscor; no ho tornem a sumar.
+  return rollSkill(actor, skillKey, { ...opts, dcAlreadyAdjusted: true });
 }
 
 export async function rollSkill(actor, skillKey, opts = {}) {
@@ -508,7 +519,9 @@ export async function rollSkill(actor, skillKey, opts = {}) {
   const delta = darkDelta(skillKey);
   const foscor = !!opts.foscor && delta !== 0;
   const foscorDelta = foscor ? delta : 0;
-  const dc = Number(opts.dc) > 0 ? Number(opts.dc) : getDC();
+  // Des del diàleg la DC ja inclou l'ajust; des de l'API (sense marcador) cal aplicar-lo aquí.
+  const dcBase = Number(opts.dc) > 0 ? Number(opts.dc) : getDC();
+  const dc = Math.max(1, dcBase + (foscor && !opts.dcAlreadyAdjusted ? foscorDelta : 0));
   // No es desa la DC de cada tirada: cada nou diàleg torna a començar amb la DC base (10 per defecte)
 
   const baseDice = Number(sys.skills?.[skillKey]) || 0;
@@ -597,7 +610,7 @@ async function skillCardData(actor, state) {
 
   const buttons = [];
   addRerollButton(buttons, state, outcome.outcomeClass, actor);
-  addDefectButtons(buttons, actor, state);
+  addDefectButtons(buttons, actor, state, outcome.outcomeClass);
 
   const cardData = {
     title: `${skillLabel(state.skillKey)} (${attrAbbr(attrKey)})`,
@@ -812,9 +825,9 @@ async function applyResistanceEffects(actor, state, computed) {
     return;
   }
   if (special === "pifia2") {
-    // Cae inconsciente y pierde 1 punto extra
-    await setStatusSafe(actor, isFisica ? "unconscious" : "ys-crisis", true);
-    state.consequenceStatus = isFisica ? "unconscious" : "ys-crisis";
+    // Dos unos: cae inconsciente y pierde 1 punto extra (tanto en RF como en RM)
+    await setStatusSafe(actor, "unconscious", true);
+    state.consequenceStatus = "unconscious";
     if (state.pifiaExtraApplied !== true) {
       state.pifiaExtraApplied = true;
       try {
@@ -1095,7 +1108,7 @@ async function magicCardData(actor, state) {
   }
   if (hit && state.dano > 0 && !hasTarget) notes.push(t("Card.Notes.MagicManualDamage"));
   addRerollButton(buttons, state, outcome.outcomeClass, actor);
-  addDefectButtons(buttons, actor, state);
+  addDefectButtons(buttons, actor, state, outcome.outcomeClass);
 
   const title = state.poderName ? `${t("Card.Titles.Magic")} — ${state.poderName}` : t("Card.Titles.Magic");
   const cardData = {
@@ -1653,7 +1666,7 @@ async function attackCardData(actor, state) {
     buttons.push({ action: "targetFort2D", label: t("Card.Buttons.TargetFort2D"), icon: "fa-bed", cls: "ys-btn-roll", title: t("Card.Buttons.TargetFort2DTitle") });
   }
   addRerollButton(buttons, state, outcomeClass, actor);
-  addDefectButtons(buttons, actor, state);
+  addDefectButtons(buttons, actor, state, outcomeClass);
 
   const cardData = {
     title: t("Card.Titles.Attack", { weapon: state.weaponName }),
@@ -1872,7 +1885,7 @@ export async function openDamageRollFromChat(data = {}) {
 /* ========================================================================== */
 
 async function grantCritProezaIfNeeded(actor, state, built) {
-  if (!isPJ(actor)) return false;
+  if (!isPJ(actor) || !critProezaAutomatica()) return false;
   const outcome = built.computed.outcome;
   if (outcome?.isCrit && state.rerolled !== "proeza") {
     state.critProezaGranted = true;
@@ -2035,6 +2048,7 @@ async function convertCritFromMessage(message) {
   if (state.damageApplied) { ui.notifications.warn(t("Notifications.DamageAlreadyApplied")); return; }
   const actor = await resolveActor(state);
   if (!actor) { ui.notifications.warn(t("Notifications.ActorNotFound")); return; }
+  if (actor.type !== "pnj") { ui.notifications.warn(t("Notifications.CritOnlyPNJ")); return; }
   const built0 = await builderFor(actor, state);
   if (built0.computed.outcome.outcomeClass !== "critico" || state.convertedCrit) { return; }
   const targetActor = (await resolveActorByUuid(state.targetActorUuid)) ?? (state.targetId ? (resolveTargetToken(state.targetId)?.actor ?? null) : null);
@@ -2101,6 +2115,24 @@ async function rollKnockoutFort(message) {
 /*  ACCIONES DE CHAT (botones de las tarjetas)                                 */
 /* ========================================================================== */
 
+/** El DJ lliura manualment la proesa d'un crític (quan la opció automàtica està desactivada). */
+async function grantCritProezaFromMessage(message) {
+  if (!game.user.isGM) { ui.notifications.warn(t("Notifications.GMOnly")); return; }
+  const flags = message.flags?.[SYSTEM_ID];
+  const state = flags?.state;
+  if (!state || !["skill", "attack", "magic"].includes(state.kind)) return;
+  if (state.critProezaGranted) return;
+  const actor = await resolveActor(state);
+  if (!actor || !isPJ(actor)) { ui.notifications.warn(t("Notifications.NotOwner")); return; }
+  const built = await builderFor(actor, state);
+  if (built.computed.outcome.outcomeClass !== "critico") { ui.notifications.warn(t("Notifications.AttackNotHit")); return; }
+  state.critProezaGranted = true;
+  await actor.update({ "system.proezas.value": proezasOf(actor) + 1 });
+  const after = await builderFor(actor, state);
+  await refreshCardMessage(message, after.cardData, after.flags);
+  ui.notifications.info(t("Notifications.CritGranted", { actor: actor.name }));
+}
+
 /** Gestiona las acciones de botones de tarjetas de tirada. Devuelve true si la acción era suya. */
 export async function handleChatAction(action, message, dataset = {}) {
   switch (action) {
@@ -2109,6 +2141,7 @@ export async function handleChatAction(action, message, dataset = {}) {
     case "rerollProeza": await handleRerollProeza(message); return true;
     case "defectGrave": await handleDefect(message, "grave"); return true;
     case "defectLeve": await handleDefect(message, "leve"); return true;
+    case "grantCritProeza": await grantCritProezaFromMessage(message); return true;
     case "targetFort2D": await rollKnockoutFort(message); return true;
     case "applyPowerDamage": await applyPowerDamageFromMessage(message); return true;
     default: return false;

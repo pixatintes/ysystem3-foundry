@@ -6,10 +6,11 @@
         <input type="text" name="name" value="{{item.name}}" placeholder="{{ysT 'Talentos.NamePlaceholder'}}"/>
       </label>
       <label class="ys-field"><span>{{ysT "Talentos.Category"}}</span>
-        <input type="text" name="system.categoria" value="{{system.categoria}}" placeholder="{{ysT 'Talentos.CategoryPlaceholder'}}" list="ys-talent-cats"/>
-        <datalist id="ys-talent-cats">
-          {{#each categorias}}<option value="{{this}}"></option>{{/each}}
-        </datalist>
+        <select name="system.categoria">
+          {{#each categoriaOptions}}
+          <option value="{{key}}" {{#if (ysEq key ../system.categoria)}}selected{{/if}}>{{label}}</option>
+          {{/each}}
+        </select>
       </label>
     </div>
   </header>

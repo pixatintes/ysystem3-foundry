@@ -7,7 +7,7 @@ const SYSTEM_ID = "ysystem3";
 const JOURNAL_FLAG = "helpJournal";
 const PAGE_FLAG = "helpKey";
 const HOTBAR_FLAG = "helpHotbar";
-const HOTBAR_VERSION = 1;
+const HOTBAR_VERSION = 2;
 
 // Noms en castellà per mantenir la coherència amb el compendi de Talentos.
 const HELP = {
@@ -76,6 +76,49 @@ async function getOrCreateJournal() {
     ui.notifications.error(i18n.t("Help.CreateError"));
     return null;
   }
+}
+
+/** Treu les macros d'ajuda heretades (només tenen helpKey) i neteja els seus espais a la barra. */
+async function clearHotbarSlots(macroId) {
+  if (!macroId) return;
+  for (const user of game.users ?? []) {
+    const hotbar = user.hotbar ?? {};
+    const slots = Object.keys(hotbar).filter(slot => hotbar[slot] === macroId);
+    for (const slot of slots) {
+      try { await user.assignHotbarMacro(null, Number(slot)); } catch { /* usuari sense permís */ }
+    }
+  }
+}
+
+/** Neteja qualsevol espai de la barra que apunti a una macro que ja no existeix. */
+async function clearStaleHotbarSlots() {
+  const ids = new Set((game.macros?.contents ?? []).map(m => m.id));
+  for (const user of game.users ?? []) {
+    for (const [slot, id] of Object.entries(user.hotbar ?? {})) {
+      if (ids.has(id)) continue;
+      try { await user.assignHotbarMacro(null, Number(slot)); } catch { /* usuari sense permís */ }
+    }
+  }
+}
+
+async function migrateLegacyHelpMacros() {
+  if (!game.user.isGM) return;
+  const all = game.macros?.contents ?? [];
+  for (const [key, info] of Object.entries(HELP)) {
+    const candidates = all.filter(m => m.getFlag(SYSTEM_ID, PAGE_FLAG) === key);
+    if (!candidates.length) continue;
+    const keep = candidates.find(m => m.getFlag(SYSTEM_ID, HOTBAR_FLAG)) ?? candidates[0];
+    try {
+      if (keep.name !== info.name) await keep.update({ name: info.name });
+      if (!keep.getFlag(SYSTEM_ID, HOTBAR_FLAG)) await keep.setFlag(SYSTEM_ID, HOTBAR_FLAG, true);
+    } catch (err) { console.warn(`Ysystem3 | No s'ha pogut normalitzar la macro d'ajuda "${key}"`, err); }
+    for (const macro of candidates) {
+      if (macro.id === keep.id) continue;
+      try { await clearHotbarSlots(macro.id); await macro.delete(); }
+      catch (err) { console.warn(`Ysystem3 | No s'ha pogut esborrar la macro d'ajuda antiga "${macro.name}"`, err); }
+    }
+  }
+  await clearStaleHotbarSlots();
 }
 
 /** Normalitza els noms de les macros del compendi per si venen d'una versió antiga (les del món es queden bloquejades). */
@@ -170,6 +213,7 @@ export async function initializeHelp() {
     if (game.user.isGM) {
       await getOrCreateJournal();
       await normalizePackNames();
+      await migrateLegacyHelpMacros();
       await ensureWorldMacros();
     }
     await installHotbar();

@@ -2,7 +2,7 @@
   "id": "ysystem3",
   "title": "Ysystem3",
   "description": "Sistema no oficial de Ysystem3 (3a edición, Walhalla Ediciones) para Foundry VTT: ficha de PJ y PNJ, tiradas de habilidad y resistencia, iniciativa, combate y magia. Interfaz en catalán y español.",
-  "version": "1.4.5",
+  "version": "1.4.6",
   "compatibility": {
     "minimum": "13.332",
     "verified": "13.351"
@@ -55,7 +55,7 @@
   "packs": [
     {
       "name": "talentos",
-      "label": "Talentos",
+      "label": "YSYSTEM3.Packs.talentos",
       "path": "packs/talentos",
       "type": "Item",
       "ownership": {
@@ -66,7 +66,7 @@
     },
     {
       "name": "ajudes",
-      "label": "Accesos rápidos",
+      "label": "YSYSTEM3.Packs.ajudes",
       "path": "packs/ajudes",
       "type": "Macro",
       "ownership": {

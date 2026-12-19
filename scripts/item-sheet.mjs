@@ -1,5 +1,6 @@
 // Ysystem3 — Hoja de Item para el tipo «talento»
 import { t, whenReady } from "./i18n.mjs";
+import { TALENT_CATEGORY_KEYS, talentoCategoriaLabel } from "./config.mjs";
 
 const { ItemSheetV2 } = foundry.applications.sheets;
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -34,10 +35,8 @@ export class YsystemTalentoSheet extends HandlebarsApplicationMixin(ItemSheetV2)
     const context = await super._prepareContext(options);
     context.item = this.item;
     context.system = this.item.system;
-    context.categorias = [
-      t("Talentos.CatProezas"), t("Talentos.CatCombate"),
-      t("Talentos.CatMecanica"), t("Talentos.CatSocial"), t("Talentos.CatEspecificos")
-    ];
+    context.categoriaOptions = TALENT_CATEGORY_KEYS.map(key => ({ key, label: talentoCategoriaLabel(key) }));
+    context.categoriaLabel = talentoCategoriaLabel(this.item.system.categoria);
     return context;
   }
 }

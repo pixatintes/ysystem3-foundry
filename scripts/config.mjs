@@ -51,6 +51,21 @@ export const ARMA_BONIF_OPTIONS = ["media_fue", "fue", "fue15", "per"];
 export const PROTECCION_TIPO_OPTIONS = ["armadura", "escudo"];
 export const PODER_ATRIBUTO_OPTIONS = ["car", "des", "fue", "int", "per"];
 
+/** Categories de talents: claus neutres, etiquetes traduïdes a la fitxa. */
+export const TALENT_CATEGORY_KEYS = ["proezas", "combate", "mecanica", "social", "especificos"];
+const TALENT_CATEGORY_I18N = {
+  proezas: "Talentos.CatProezas",
+  combate: "Talentos.CatCombate",
+  mecanica: "Talentos.CatMecanica",
+  social: "Talentos.CatSocial",
+  especificos: "Talentos.CatEspecificos"
+};
+
+export function talentoCategoriaLabel(key) {
+  const k = TALENT_CATEGORY_I18N[key];
+  return k ? t(k) : (key ?? "");
+}
+
 /* ------------------------------------------------------------------ etiquetas traducidas */
 
 export function attrLabel(key) {

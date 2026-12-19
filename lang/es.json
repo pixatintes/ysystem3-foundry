@@ -13,7 +13,15 @@
       "DC": {
         "Name": "Dificultad base (DC)",
         "Hint": "Dificultad por defecto que aparece en los diálogos de tirada de habilidad y magia."
+      },
+      "CritProeza": {
+        "Name": "Proeza por crítico automática",
+        "Hint": "Si está activado, cualquier crítico de un PJ da +1 proeza. Si se desactiva, el DJ puede entregar la proeza desde el botón de la tarjeta."
       }
+    },
+    "Packs": {
+      "talentos": "Talentos",
+      "ajudes": "Accesos rápidos"
     },
     "Notifications": {
       "LanguageChanged": "Ysystem3: idioma cambiado a {language}.",
@@ -26,6 +34,9 @@
       "AttackNotHit": "Este ataque no ha impactado.",
       "CannotReroll": "Esta tirada no se puede repetir (solo tiradas falladas no repetidas).",
       "CritConverted": "Crítico convertido en fallo simple: {actor} gasta todas sus proezas ({proezas}).",
+      "CritGranted": "{actor} recibe +1 proeza por el crítico (entregada por el DJ).",
+      "CritOnlyPNJ": "Solo se puede convertir el éxito crítico de un PNJ.",
+      "DefendAlready": "{actor} ya se ha defendido por completo este turno.",
       "EndTurnDone": "Bonos temporales de {actor} limpiados (fin de turno).",
       "GMOnly": "Solo el DJ puede hacer esta acción.",
       "GuionAlreadyUsed": "Este personaje ya ha gastado el punto de guion esta sesión.",
@@ -157,6 +168,7 @@
     "Sheet": {
       "PortraitTitle": "{name} (clic para cambiar retrato)",
       "NamePlaceholder": "Nombre del personaje",
+    "NotesLabel": "Notas",
       "ProfessionLabel": "Profesión / perfil (+3)",
       "ProfessionPlaceholder": "Profesión o perfil sociolaboral",
       "MotivationLabel": "Motivación",
@@ -494,6 +506,7 @@
         "Attribute": "Atributo {attr}",
         "Profession": "Profesión",
         "Help": "Ayuda",
+        "HelpDice": "Dados de ayuda",
         "OtherMods": "Otros modificadores",
         "ResistValue": "Valor de Resistencia",
         "PowerAttr": "Atributo del poder",
@@ -607,6 +620,8 @@
         "DefectGraveTitle": "Activar el defecto grave del actor: repetir con −1D y dar +1 proeza",
         "DefectLeve": "DJ: defecto leve",
         "DefectLeveTitle": "Activar el defecto leve del actor: repetir la tirada (1/sesión)",
+        "GrantCritProeza": "DJ: entregar proeza por el crítico",
+        "GrantCritProezaTitle": "Entregar +1 proeza al personaje por este crítico (una sola vez)",
         "RerollProeza": "Repetir con 1 proeza",
         "RerollProezaTitle": "Gastar 1 proeza para repetir los dados elegidos (no puede hacer crítico)",
         "TargetFort2D": "RF objetivo (2D)",

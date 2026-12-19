@@ -135,7 +135,7 @@
           <div class="ys-talent-item" data-item-id="{{id}}">
             <img class="ys-talent-icon" src="{{img}}" alt="{{name}}"/>
             <div class="ys-talent-info">
-              <div class="ys-talent-name">{{name}}{{#if categoria}} <span class="ys-talent-cat">{{categoria}}</span>{{/if}}</div>
+              <div class="ys-talent-name">{{name}}{{#if categoria}} <span class="ys-talent-cat">{{ysCat categoria}}</span>{{/if}}</div>
               <div class="ys-talent-desc">{{descripcion}}</div>
             </div>
             <span class="ys-row-actions">
@@ -161,6 +161,9 @@
           </label>
           <label class="ys-field ys-textarea ys-field-full"><span>{{ysT "Sheet.BackgroundTitle"}}</span>
             <textarea class="ys-big-textarea" name="system.trasfondo" rows="6" placeholder="{{ysT 'Sheet.BackgroundPlaceholder'}}">{{system.trasfondo}}</textarea>
+          </label>
+          <label class="ys-field ys-textarea ys-field-full"><span>{{ysT "Sheet.NotesLabel"}}</span>
+            <textarea name="system.notas" rows="4">{{system.notas}}</textarea>
           </label>
         </div>
       </div>
