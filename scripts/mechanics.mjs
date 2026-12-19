@@ -138,6 +138,20 @@ async function syncInitialResources(actor, prev) {
   if (Object.keys(updates).length) await actor.update(updates);
 }
 
+/** En pujar el valor per sobre d'un llindar, es desmarca perquè pugui tornar a activar-se en baixar. */
+async function clearRecoveredThresholds(actor, kind, prev, now) {
+  const field = kind === "rf" ? "umbrales_rf" : "umbrales_rm";
+  const flags = actor.system[field] ?? {};
+  const updates = {};
+  for (const th of THRESHOLDS) {
+    if (prev < th && now >= th && flags[`u${th}`]) updates[`system.${field}.u${th}`] = false;
+  }
+  if (Object.keys(updates).length) {
+    try { await actor.update(updates); }
+    catch (err) { console.warn("Ysystem3 | No s'han pogut desmarcar els llindars recuperats", err); }
+  }
+}
+
 async function handleVitalChange(actor, prev) {
   const saludNow = Number(actor.system.salud?.value) || 0;
   const estabNow = Number(actor.system.estabilidad?.value) || 0;
@@ -148,12 +162,14 @@ async function handleVitalChange(actor, prev) {
       await checkThresholds(actor, "rf", prev.salud, saludNow, { prompts: false });
       await announceDeath(actor);
     } else if (prev.salud > saludNow) await checkThresholds(actor, "rf", prev.salud, saludNow);
+    else if (saludNow > prev.salud) await clearRecoveredThresholds(actor, "rf", prev.salud, saludNow);
   }
   if (isPJ(actor) && prev.estabChanged && prev.estabilidad !== estabNow) {
     if (estabNow <= 0 && prev.estabilidad > 0) {
       await checkThresholds(actor, "rm", prev.estabilidad, estabNow, { prompts: false });
       await announceMadness(actor);
     } else if (prev.estabilidad > estabNow) await checkThresholds(actor, "rm", prev.estabilidad, estabNow);
+    else if (estabNow > prev.estabilidad) await clearRecoveredThresholds(actor, "rm", prev.estabilidad, estabNow);
   }
 }
 
